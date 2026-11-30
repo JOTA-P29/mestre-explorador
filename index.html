@@ -1,0 +1,1291 @@
+<!doctype html>
+<html lang="pt-PT">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#BFE6FF">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Mestre Explorador">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<style>:root{color-scheme:light;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}body{margin:0}[hidden]{display:none!important}img{max-width:100%}</style>
+<title>Mestre Explorador</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&family=Nunito:wght@600;800&display=swap">
+<style>
+/* Mundo de dia: céu claro, cartões brancos, botões grossos com sombra de baixo. Uma única aparência, escolhida de propósito. */
+:root{
+  --font-display:"Baloo 2","Trebuchet MS",system-ui,sans-serif;
+  --font-body:"Nunito",system-ui,-apple-system,"Segoe UI",sans-serif;
+  --sky:#BFE6FF; --sky-2:#EAF7FF; --card:#FFFFFF; --ink:#16305B; --ink-soft:#4E6A94; --line:#C9DDF2;
+  --sun:#FFB020; --on-sun:#3B2500; --leaf:#1FAE60; --on-leaf:#FFFFFF; --berry:#E8416A; --on-berry:#FFFFFF;
+  --grape:#7B5CFA; --on-grape:#FFFFFF; --gold:#FFC93C; --shade:rgba(22,48,91,.2);
+  --owl:#7B5CFA; --owl-dark:#5A3FD6; --owl-belly:#EDE7FF; --beak:#FFA928; --hat:#E2B35E; --hat-band:#E8416A;
+}
+:root{color-scheme:light}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+html,body{height:100%}
+body{background-color:var(--sky-2);background-image:linear-gradient(180deg,var(--sky),var(--sky-2) 360px);background-repeat:no-repeat;color:var(--ink);
+  font:600 1rem/1.4 var(--font-body);padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));
+  padding-block:0;overflow:hidden;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none}
+button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;touch-action:manipulation}
+:focus-visible{outline:3px solid var(--grape);outline-offset:2px}
+h1,h2,h3{font-family:var(--font-display);font-weight:800;line-height:1.1;margin:0;text-wrap:balance}
+small{color:inherit;opacity:.78;font-weight:700}
+p{margin:0}
+#app{height:100%;max-width:560px;margin:0 auto;position:relative}
+.screen{height:100%;overflow-y:auto;overflow-x:hidden;padding-block:14px 28px;display:grid;gap:14px;align-content:start}
+.screen[hidden]{display:none}
+.card{background:var(--card);border-radius:24px;box-shadow:0 4px 0 var(--shade)}
+svg{display:block}
+
+/* botões */
+.btn{display:inline-flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;min-height:56px;padding:8px 20px;border-radius:18px;
+  font-family:var(--font-display);font-weight:800;font-size:1.2rem;line-height:1.1;background:var(--grape);color:var(--on-grape);box-shadow:0 5px 0 var(--shade);transition:transform .08s,box-shadow .08s}
+.btn small{font-family:var(--font-body);font-size:.78rem;font-weight:800}
+.btn:active:not([disabled]){transform:translateY(4px);box-shadow:0 1px 0 var(--shade)}
+.btn.sun{background:var(--sun);color:var(--on-sun)}
+.btn.leaf{background:var(--leaf);color:var(--on-leaf)}
+.btn.berry{background:var(--berry);color:var(--on-berry)}
+.btn.ghost{background:var(--card);color:var(--ink);border:3px solid var(--line)}
+.btn.big{min-height:68px;font-size:1.5rem}
+.btn[disabled]{opacity:.5;box-shadow:none;cursor:default}
+.duo{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.pulse{animation:pulse 1.4s ease-in-out infinite}
+@keyframes pulse{50%{transform:scale(1.04)}}
+
+/* início */
+.hud{display:grid;grid-template-columns:72px 1fr auto;gap:12px;align-items:center;padding:12px 14px}
+.mas{width:72px;height:72px}
+.mas.sm{width:56px;height:56px;flex:none}
+.mas.big{width:140px;height:140px;margin:0 auto}
+.mascot{width:100%;height:100%;overflow:visible}
+.o-body{fill:var(--owl)}.o-dark{fill:var(--owl-dark)}.o-belly{fill:var(--owl-belly)}.o-beak{fill:var(--beak)}.o-hat{fill:var(--hat)}.o-band{fill:var(--hat-band)}
+.o-eye{fill:#fff}.o-pupil{fill:var(--ink)}.o-line{fill:none;stroke:var(--ink);stroke-width:4;stroke-linecap:round}.o-cheek{fill:#FF8FB1;opacity:.7}.o-tear{fill:#4FB6FF}
+.mascot .eye{transform-box:fill-box;transform-origin:center;animation:blink 4.5s infinite}
+@keyframes blink{0%,93%,100%{transform:scaleY(1)}96%{transform:scaleY(.1)}}
+.mas.hop .mascot{animation:hop .6s}
+@keyframes hop{0%{transform:none}30%{transform:translateY(-16px) scale(1.05)}60%{transform:translateY(0) scale(.96)}100%{transform:none}}
+.mascot.fire{filter:drop-shadow(0 0 6px #FF8A1F) drop-shadow(0 0 14px #FFB020);animation:glow 1s ease-in-out infinite alternate}
+@keyframes glow{to{filter:drop-shadow(0 0 10px #FF6A00) drop-shadow(0 0 22px #FFC93C)}}
+.hello{font-family:var(--font-display);font-weight:800;font-size:1.25rem}
+.rank{color:var(--ink-soft);font-weight:800;font-size:.9rem}
+.xp{height:14px;border-radius:9px;background:var(--line);overflow:hidden;margin:6px 0 2px}
+.xp>i{display:block;height:100%;border-radius:9px;background:linear-gradient(90deg,var(--sun),#FF7A1A);transition:width .8s cubic-bezier(.2,.9,.3,1)}
+.hud-side{display:grid;gap:6px;justify-items:end}
+.pill{display:inline-flex;align-items:center;gap:6px;padding:4px 10px;border-radius:99px;background:var(--sky-2);font-weight:800;font-size:.95rem;font-variant-numeric:tabular-nums}
+.pill svg{width:20px;height:20px}
+.sec{font-size:1.1rem;margin:4px 4px 0}
+.packbar{display:flex;align-items:center;gap:12px;padding:10px 14px;border-radius:22px;background:var(--card);box-shadow:0 4px 0 var(--shade);text-align:left;width:100%}
+.packbar svg{width:44px;height:52px;flex:none}
+.packbar b{font-family:var(--font-display);font-size:1.1rem;display:block}
+.packbar.has{border:3px solid var(--sun);animation:pulse 1.6s ease-in-out infinite}
+.worlds{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.wcard{position:relative;display:grid;gap:4px;align-content:start;text-align:left;background:var(--c);color:#fff;border-radius:22px;padding:14px;min-height:150px;box-shadow:0 5px 0 rgba(0,0,0,.2);overflow:hidden;min-width:0}
+.wcard:active{transform:translateY(3px)}
+.wcard .emo{font-size:2.3rem;line-height:1}
+.wcard h3{font-size:1.2rem;overflow-wrap:anywhere}
+.wcard small{font-size:.8rem;line-height:1.2}
+.wcard .stars{display:flex;gap:2px;margin-top:4px}
+.wcard .stars svg{width:20px;height:20px}
+.wcard .cnt{position:absolute;right:10px;top:10px;background:rgba(255,255,255,.28);padding:2px 9px;border-radius:99px;font-size:.78rem;font-weight:800}
+.tog{display:flex;gap:10px}
+.tog .btn{flex:1;min-height:48px;font-size:1rem}
+.tog .btn[aria-pressed="false"]{opacity:.55}
+
+/* caderneta */
+.alb-head{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.wsec{display:grid;gap:10px;padding:14px}
+.wsec h3{display:flex;align-items:center;gap:8px;font-size:1.2rem}
+.wsec h3 i{font-style:normal;font-size:.85rem;color:var(--ink-soft)}
+.cgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.cromo{--frame:var(--line);position:relative;aspect-ratio:3/4;border-radius:16px;border:4px solid var(--frame);background:linear-gradient(160deg,color-mix(in srgb,var(--c) 22%,#fff),color-mix(in srgb,var(--c) 55%,#fff));
+  display:grid;grid-template-rows:1fr auto auto;place-items:center;text-align:center;padding:6px 4px;overflow:hidden;min-width:0;color:var(--ink)}
+.cromo .e{font-size:2.3rem;line-height:1}
+.cromo b{font-family:var(--font-display);font-size:.88rem;line-height:1.05;overflow-wrap:anywhere}
+.cromo small{font-size:.68rem;text-transform:uppercase;letter-spacing:.06em}
+.cromo.r2{--frame:#4C9BFF;background:linear-gradient(160deg,#E6F1FF,#A9CCFF)}
+.cromo.r3{--frame:var(--gold);background:linear-gradient(160deg,#FFF4C7,#FFC93C)}
+.cromo.r3::after,.cromo.r2::after{content:"";position:absolute;inset:-40% auto -40% -60%;width:40%;background:linear-gradient(90deg,transparent,rgba(255,255,255,.75),transparent);transform:rotate(18deg);animation:shine 3.2s ease-in-out infinite}
+@keyframes shine{0%,40%{left:-60%}100%{left:130%}}
+.cromo.miss{background:var(--sky-2);border-style:dashed;color:var(--ink-soft)}
+.cromo.miss .e{font-family:var(--font-display);font-weight:800;opacity:.5}
+.cromo.big{width:min(240px,70vw);margin:0 auto}
+.cromo.big .e{font-size:5rem}.cromo.big b{font-size:1.3rem}.cromo.big small{font-size:.85rem}
+
+/* jogo */
+.play{display:flex;flex-direction:column;height:100%;padding-block:10px 12px;gap:8px}
+.bar{display:flex;align-items:center;gap:10px;min-height:44px}
+.x{width:44px;height:44px;border-radius:14px;background:var(--card);font-weight:800;font-size:1.1rem;box-shadow:0 3px 0 var(--shade);flex:none}
+.x.arm{background:var(--berry);color:var(--on-berry);width:auto;padding:0 12px}
+.seg{flex:1;display:flex;gap:4px;min-width:0}
+.seg i{flex:1;height:12px;border-radius:6px;background:var(--line)}
+.seg i.ok{background:var(--leaf)}.seg i.bad{background:var(--berry)}.seg i.cur{background:var(--sun);animation:pulse 1s infinite}
+.combo{display:inline-flex;align-items:center;gap:4px;font-family:var(--font-display);font-weight:800;padding:2px 10px;border-radius:99px;background:var(--card);flex:none;font-variant-numeric:tabular-nums}
+.combo svg{width:18px;height:18px}
+.combo.hot{background:var(--sun);color:var(--on-sun);animation:pulse .7s infinite}
+.tbar{height:8px;border-radius:5px;background:var(--line);overflow:hidden}
+.tbar>i{display:block;height:100%;width:100%;background:linear-gradient(90deg,var(--leaf),var(--sun),var(--berry));transform-origin:left;animation:tshrink linear forwards}
+@keyframes tshrink{to{transform:scaleX(0)}}
+.tbar.stop>i{animation-play-state:paused}
+.main{flex:1;min-height:0;overflow-y:auto;padding:4px 2px 8px}
+.qcard{margin-block:auto;padding:16px;display:grid;gap:14px;animation:slidein .35s cubic-bezier(.2,.9,.3,1)}
+@keyframes slidein{from{transform:translateX(30px);opacity:0}}
+.qtag{display:inline-flex;align-items:center;gap:6px;font-size:.8rem;font-weight:800;color:var(--c);text-transform:uppercase;letter-spacing:.06em}
+.qtext{font-family:var(--font-display);font-weight:600;font-size:1.35rem;line-height:1.25;overflow-wrap:anywhere}
+.opts{display:grid;gap:10px}
+.opt{display:flex;align-items:center;gap:12px;text-align:left;min-height:58px;padding:8px 14px;border-radius:18px;background:var(--card);border:3px solid var(--line);box-shadow:0 4px 0 var(--shade);font-family:var(--font-display);font-weight:600;font-size:1.12rem;line-height:1.15;overflow-wrap:anywhere}
+.opt .k{flex:none;width:32px;height:32px;border-radius:50%;background:var(--sky-2);display:grid;place-items:center;font-weight:800;font-size:.95rem}
+.opt:active:not([disabled]){transform:translateY(3px);box-shadow:0 1px 0 var(--shade)}
+.opt.ok{background:var(--leaf);border-color:var(--leaf);color:var(--on-leaf);animation:popok .4s}
+.opt.no{background:var(--berry);border-color:var(--berry);color:var(--on-berry);animation:shake .4s}
+.opt.off{opacity:.3;pointer-events:none}
+.opt[disabled]{pointer-events:none}
+.tf{grid-template-columns:1fr 1fr}
+.tf .opt{justify-content:center;min-height:72px;font-size:1.2rem;font-weight:800}
+.tf .opt:first-child{border-color:var(--leaf)}.tf .opt:last-child{border-color:var(--berry)}
+@keyframes popok{40%{transform:scale(1.06)}}
+@keyframes shake{20%{transform:translateX(-8px)}40%{transform:translateX(8px)}60%{transform:translateX(-5px)}80%{transform:translateX(5px)}}
+.shake{animation:shake .4s}
+.slots,.pool{display:flex;flex-wrap:wrap;gap:8px;padding:8px;border-radius:16px;min-height:60px}
+.slots{background:var(--sky-2);border:3px dashed var(--line);counter-reset:n}
+.slots:empty::before{content:"Toca pela ordem certa";color:var(--ink-soft);align-self:center;font-weight:800;padding:0 6px}
+.chipn{min-height:48px;padding:6px 14px;border-radius:14px;background:var(--card);border:3px solid var(--line);box-shadow:0 3px 0 var(--shade);font-family:var(--font-display);font-weight:600;font-size:1.05rem;text-align:left;overflow-wrap:anywhere}
+.slots .chipn{border-color:var(--grape);counter-increment:n}
+.slots .chipn::before{content:counter(n) ".º ";color:var(--grape);font-weight:800}
+.pairs{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.pairs .col{display:grid;gap:10px;align-content:start}
+.pbtn{min-height:56px;padding:6px 10px;border-radius:16px;background:var(--card);border:3px solid var(--line);box-shadow:0 3px 0 var(--shade);font-family:var(--font-display);font-weight:600;font-size:1rem;line-height:1.1;overflow-wrap:anywhere}
+.pbtn.sel{border-color:var(--grape);background:#F0ECFF}
+.pbtn.done{background:var(--leaf);border-color:var(--leaf);color:var(--on-leaf);pointer-events:none}
+.foot{flex:none;display:grid;gap:8px}
+.pw{display:flex;gap:10px}
+.pw .btn{flex:1;min-height:48px;font-size:1rem;flex-direction:row;gap:6px}
+.pw svg{width:18px;height:18px}
+.sheet{display:grid;grid-template-columns:auto 1fr;gap:6px 12px;align-items:center;padding:12px 14px;border-radius:22px;background:var(--leaf);color:var(--on-leaf);animation:rise .35s cubic-bezier(.2,.9,.3,1);max-height:48vh;overflow-y:auto}
+.sheet.bad{background:var(--berry);color:var(--on-berry)}
+.sheet h3{font-size:1.35rem}
+.sheet .txt{display:grid;gap:4px}
+.sheet .txt p{font-weight:700;font-size:.98rem;line-height:1.3}
+.sheet .btn{grid-column:1/-1;background:var(--card);color:var(--ink)}
+@keyframes rise{from{transform:translateY(60px);opacity:0}}
+.floaty{position:fixed;z-index:60;font-family:var(--font-display);font-weight:800;font-size:1.6rem;color:var(--sun);text-shadow:0 2px 0 var(--shade),0 0 8px #fff;pointer-events:none;animation:floatup 1s ease-out forwards;transform:translateX(-50%)}
+@keyframes floatup{to{transform:translate(-50%,-70px);opacity:0}}
+
+/* resultado */
+.res{display:grid;gap:14px;text-align:center}
+.stars.bigs{display:flex;justify-content:center;gap:8px}
+.stars.bigs svg{width:68px;height:68px}
+.stars.bigs svg.pop{animation:starpop .6s both}
+@keyframes starpop{from{transform:scale(.1) rotate(-40deg);opacity:0}70%{transform:scale(1.25)}to{transform:none}}
+.stats{padding:6px 16px;text-align:left}
+.srow{display:flex;justify-content:space-between;gap:12px;padding:10px 0;border-top:2px solid var(--line);font-weight:800}
+.srow:first-child{border-top:0}
+.srow b{font-family:var(--font-display);font-size:1.2rem;font-variant-numeric:tabular-nums}
+.rev{display:grid;gap:10px;margin:8px 0 0;padding:0;list-style:none;text-align:left}
+.rev li{border-top:2px solid var(--line);padding-top:8px;font-weight:700;overflow-wrap:anywhere}
+.rev b{color:var(--leaf)}
+.pad{padding:14px;text-align:left;display:grid;gap:8px}
+
+/* sobreposições */
+.ov{position:fixed;inset:0;z-index:40;background:rgba(14,28,64,.88);display:grid;place-items:center;padding:20px;overflow-y:auto;animation:fade .25s}
+.ov[hidden]{display:none}
+@keyframes fade{from{opacity:0}}
+.ov .box{width:min(440px,100%);display:grid;gap:16px;text-align:center;justify-items:center;color:#fff}
+.ov .box h2{font-size:1.9rem}
+.ov .box p{font-weight:700}
+.packart{width:150px;height:190px;cursor:pointer;animation:wiggle 1s ease-in-out infinite}
+@keyframes wiggle{0%,100%{transform:rotate(-4deg)}50%{transform:rotate(4deg) scale(1.04)}}
+.packart.go{animation:burst .5s forwards}
+@keyframes burst{to{transform:scale(1.8);opacity:0}}
+.flips{display:flex;gap:14px;justify-content:center;width:100%}
+.flip{perspective:900px;flex:1 1 0;min-width:0;max-width:150px;aspect-ratio:3/4;cursor:pointer;background:none;padding:0}
+.flip .in{display:block;position:relative;width:100%;height:100%;transform-style:preserve-3d;transition:transform .7s cubic-bezier(.2,.9,.3,1)}
+.flip.on .in{transform:rotateY(180deg)}
+.flip .f,.flip .b{display:block;position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden;border-radius:16px}
+.flip .b{transform:rotateY(180deg)}
+.flip .b .cromo b{font-size:.78rem}.flip .b .cromo .e{font-size:2rem}.flip .f{background:linear-gradient(160deg,var(--grape),#4B2FC8);border:4px solid #fff;display:grid;place-items:center;font-family:var(--font-display);font-weight:800;font-size:3rem;color:#fff}
+.flip .b .cromo{width:100%;height:100%;aspect-ratio:auto}
+.dup{background:rgba(255,255,255,.18);padding:4px 12px;border-radius:99px;font-weight:800;font-size:.9rem;min-height:30px}
+.ov .btn{width:100%}
+#fx{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:70}
+.cromo .n{position:absolute;top:4px;right:6px;font-style:normal;font-weight:800;font-size:.75rem;background:var(--ink);color:#fff;border-radius:99px;padding:0 6px}
+button.cromo{font:inherit;cursor:pointer;width:100%}
+#play{display:block;padding-block:0;overflow:hidden}
+.res h1{font-size:2rem}
+.res .mas.big{margin-bottom:-4px}
+.field{font:800 1.5rem var(--font-display);padding:12px 16px;border-radius:16px;border:3px solid var(--sun);background:var(--card);color:var(--ink);text-align:center;width:100%;user-select:text;-webkit-user-select:text}
+@media (min-width:700px){.worlds{grid-template-columns:repeat(2,1fr)}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+
+</head>
+<body>
+<canvas id="fx" aria-hidden="true"></canvas>
+<div id="app">
+  <section id="home" class="screen" aria-label="Início"></section>
+  <section id="play" class="screen" aria-label="Pergunta" hidden></section>
+  <section id="result" class="screen" aria-label="Resultado" hidden></section>
+  <section id="album" class="screen" aria-label="Caderneta de cromos" hidden></section>
+</div>
+<div id="ov" class="ov" hidden role="dialog" aria-modal="true"><div class="box" id="ovbox"></div></div>
+<script>
+/* utilitários */
+const $ = (s, r = document) => r.querySelector(s);
+const $$ = (s, r = document) => Array.from(r.querySelectorAll(s));
+const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const shuf = (a) => {
+  a = a.slice();
+  for (let i = a.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [a[i], a[j]] = [a[j], a[i]];
+  }
+  return a;
+};
+const SCREENS = ["home", "play", "result", "album"];
+function show(id) {
+  SCREENS.forEach((s) => ($("#" + s).hidden = s !== id));
+  $("#" + id).scrollTop = 0;
+}
+
+"use strict";
+/* Banco de perguntas. M = escolha múltipla, V = verdadeiro/falso, O = ordenar, P = ligar pares */
+const BANK = {};
+const M = (q, right, wrongs, why) => ({ t: "mc", q, o: [right, ...wrongs], why });
+const V = (q, truth, why) => ({ t: "tf", q, a: truth, why });
+const O = (q, items, why) => ({ t: "ord", q, items, why });
+const P = (q, pairs, why) => ({ t: "pair", q, pairs, why });
+
+/* 1. Portugal e o território */
+BANK.pt = [
+  M("Qual é a capital de Portugal?", "Lisboa", ["Porto", "Coimbra", "Faro"], "Lisboa é a capital e fica junto ao rio Tejo."),
+  M("Com que país Portugal tem fronteira por terra?", "Espanha", ["França", "Marrocos", "Itália"], "Portugal só tem fronteira terrestre com Espanha, a norte e a leste."),
+  M("Que oceano banha Portugal?", "Oceano Atlântico", ["Oceano Pacífico", "Oceano Índico", "Oceano Glacial Ártico"], "A costa portuguesa fica no Oceano Atlântico."),
+  M("Quais são as duas regiões autónomas de Portugal?", "Açores e Madeira", ["Madeira e Canárias", "Açores e Cabo Verde", "Algarve e Madeira"], "Os arquipélagos dos Açores e da Madeira são as regiões autónomas."),
+  M("Qual é o ponto mais alto de Portugal continental?", "Serra da Estrela", ["Serra de Sintra", "Serra da Arrábida", "Serra do Caramulo"], "Na Serra da Estrela fica a Torre, com 1993 metros."),
+  M("Qual é a montanha mais alta de Portugal?", "O Pico, nos Açores", ["A Torre, na Serra da Estrela", "O Marão", "O Larouco"], "O Pico, na ilha do Pico (Açores), tem 2351 metros."),
+  M("Qual é o maior rio da Península Ibérica?", "Tejo", ["Douro", "Guadiana", "Mondego"], "O Tejo é o rio mais comprido da Península Ibérica."),
+  M("Junto a que cidade o rio Douro desagua no mar?", "Porto", ["Lisboa", "Faro", "Coimbra"], "O Douro desagua no Atlântico, junto ao Porto."),
+  V("A foz de um rio é o sítio onde ele acaba, no mar ou noutro rio.", true, "A nascente é onde o rio começa e a foz é onde termina."),
+  V("O rio Tejo nasce em Portugal.", false, "O Tejo nasce em Espanha e entra em Portugal, onde desagua em Lisboa."),
+  M("Num mapa hipsométrico, as cores mostram...", "a altitude do terreno", ["a temperatura", "o número de habitantes", "as estradas"], "As cores indicam a altitude: as zonas baixas e as zonas altas têm cores diferentes."),
+  M("De manhã, o Sol nasce a...", "este (nascente)", ["oeste (poente)", "norte", "sul"], "O Sol nasce a este (nascente) e põe-se a oeste (poente)."),
+  M("A agulha de uma bússola aponta para...", "norte", ["sul", "este", "oeste"], "A agulha da bússola aponta para o norte."),
+  M("Que estrela ajuda a encontrar o norte, de noite?", "Estrela Polar", ["Sírius", "Vega", "Betelgeuse"], "A Estrela Polar fica sempre na direção do norte."),
+  M("Qual é o único Parque Nacional de Portugal?", "Peneda-Gerês", ["Serra da Estrela", "Ria Formosa", "Sintra-Cascais"], "O Parque Nacional da Peneda-Gerês é o único parque nacional do país."),
+  M("A Torre de Belém e o Mosteiro dos Jerónimos ficam em que cidade?", "Lisboa", ["Porto", "Braga", "Coimbra"], "Ambos ficam em Lisboa e são Património Mundial da UNESCO."),
+  M("O que é uma albufeira?", "Um lago artificial criado por uma barragem", ["Um rio de montanha", "Uma ilha pequena", "Um vulcão adormecido"], "A barragem do Alqueva, no rio Guadiana, forma uma grande albufeira."),
+  P("Liga cada cidade ao rio que passa nela.", [["Lisboa", "Tejo"], ["Porto", "Douro"], ["Coimbra", "Mondego"], ["Mértola", "Guadiana"]], "Lisboa fica no Tejo, o Porto no Douro, Coimbra no Mondego e Mértola no Guadiana."),
+  P("Liga cada ponto cardeal à sua sigla.", [["Norte", "N"], ["Sul", "S"], ["Este", "E"], ["Oeste", "O"]], "Em português, a sigla do oeste é O."),
+];
+
+/* 2. História e sociedade */
+BANK.hist = [
+  M("Quem foi o primeiro rei de Portugal?", "D. Afonso Henriques", ["D. Dinis", "D. João I", "D. Manuel I"], "D. Afonso Henriques fundou Portugal e foi o seu primeiro rei."),
+  M("Em que século começou a expansão marítima portuguesa, com a conquista de Ceuta?", "Século XV", ["Século XII", "Século XVIII", "Século XX"], "Ceuta foi conquistada em 1415, no século XV."),
+  M("Quem chegou à Índia por mar em 1498?", "Vasco da Gama", ["Pedro Álvares Cabral", "Bartolomeu Dias", "Fernão de Magalhães"], "Vasco da Gama chegou a Calecute, na Índia, em 1498."),
+  M("Quem chegou ao Brasil em 1500?", "Pedro Álvares Cabral", ["Vasco da Gama", "Bartolomeu Dias", "D. Afonso Henriques"], "Pedro Álvares Cabral chegou ao Brasil em 1500."),
+  M("Quem dobrou o Cabo da Boa Esperança em 1488?", "Bartolomeu Dias", ["Vasco da Gama", "Pedro Álvares Cabral", "Infante D. Henrique"], "Bartolomeu Dias abriu o caminho marítimo para o Índico."),
+  M("Que navio foi muito usado pelos navegadores portugueses?", "Caravela", ["Submarino", "Barco a vapor", "Petroleiro"], "A caravela era leve e rápida, ótima para explorar a costa."),
+  M("Que infante ficou conhecido como «o Navegador»?", "Infante D. Henrique", ["Infante D. Pedro", "Infante D. Fernando", "D. Sebastião"], "O Infante D. Henrique apoiou as viagens de exploração."),
+  M("Durante quantos anos Portugal teve reis de Espanha (período filipino)?", "60 anos", ["10 anos", "25 anos", "100 anos"], "Foi de 1580 a 1640, ou seja, 60 anos."),
+  M("Quem foi o rei da Restauração da independência em 1640?", "D. João IV", ["D. Manuel I", "D. Afonso Henriques", "D. Dinis"], "D. João IV foi aclamado rei depois da Restauração."),
+  M("Que dia comemoramos a Restauração da independência?", "1 de dezembro", ["5 de outubro", "25 de abril", "10 de junho"], "A 1 de dezembro de 1640 Portugal voltou a ter um rei português."),
+  M("Em que ano foi implantada a República em Portugal?", "1910", ["1143", "1640", "1974"], "A República foi implantada a 5 de outubro de 1910."),
+  M("Como se chama a revolução de 25 de abril de 1974?", "Revolução dos Cravos", ["Revolução das Rosas", "Revolução Industrial", "Revolução Francesa"], "Os cravos vermelhos tornaram-se o símbolo desse dia de liberdade."),
+  M("Que canção serviu de senha para a revolução de 25 de abril?", "Grândola, Vila Morena", ["A Portuguesa", "Ode à Alegria", "Malhão, Malhão"], "Tocou na rádio como sinal para os militares avançarem."),
+  V("Antes do 25 de abril de 1974, os portugueses não podiam dizer livremente o que pensavam.", true, "Havia ditadura e censura. O 25 de abril trouxe liberdade de expressão e o direito de voto livre."),
+  M("O que mudou com o 25 de abril de 1974?", "Portugal passou a ser uma democracia, com liberdades", ["Portugal ganhou um novo rei", "Portugal deixou de ter fronteiras", "Portugal entrou em guerra com Espanha"], "O 25 de abril pôs fim à ditadura e trouxe a democracia."),
+  O("Ordena do mais antigo para o mais recente.", ["Formação de Portugal", "Chegada à Índia", "Restauração da independência", "Implantação da República", "25 de abril"], "1143, 1498, 1640, 1910 e 1974."),
+  O("Ordena estes navegadores pela data das suas viagens.", ["Bartolomeu Dias", "Vasco da Gama", "Pedro Álvares Cabral", "Fernão de Magalhães"], "Dias dobrou o cabo em 1488, Gama chegou à Índia em 1498, Cabral ao Brasil em 1500 e Magalhães partiu para a volta ao mundo em 1519."),
+  M("Quantos Estados-membros tem a União Europeia?", "27", ["12", "15", "30"], "A União Europeia tem atualmente 27 Estados-membros, e Portugal é um deles."),
+  M("Que documento proclama os direitos de todas as pessoas, desde 1948?", "Declaração Universal dos Direitos Humanos", ["Tratado de Zamora", "Constituição de 1911", "Carta Régia"], "A Declaração Universal dos Direitos Humanos foi aprovada pelas Nações Unidas em 1948."),
+  M("Emigrar é...", "sair do seu país para viver noutro", ["chegar a um país para nele viver", "viajar de férias", "mudar de casa na mesma cidade"], "Quem sai é emigrante. Quem chega a outro país é imigrante."),
+  P("Liga cada figura ao que fez.", [["D. Afonso Henriques", "Primeiro rei de Portugal"], ["Vasco da Gama", "Chegou à Índia por mar"], ["Pedro Álvares Cabral", "Chegou ao Brasil"], ["D. João IV", "Rei da Restauração"]], "Cada nome liga-se a um acontecimento marcante da nossa história."),
+];
+
+/* 3. Corpo humano */
+BANK.corpo = [
+  M("Que sistema transforma os alimentos em nutrientes?", "Digestivo", ["Respiratório", "Circulatório", "Excretor"], "No sistema digestivo, os alimentos são desfeitos em nutrientes."),
+  M("Que sistema leva o ar até aos pulmões?", "Respiratório", ["Digestivo", "Excretor", "Circulatório"], "O ar entra pelo nariz ou pela boca e segue pelo sistema respiratório."),
+  M("Que órgão bombeia o sangue pelo corpo?", "Coração", ["Pulmão", "Fígado", "Estômago"], "O coração é um músculo que bombeia o sangue sem parar."),
+  M("Onde passam para o sangue a maior parte dos nutrientes?", "No intestino delgado", ["No estômago", "Na boca", "No esófago"], "Os nutrientes são absorvidos no intestino delgado e seguem no sangue."),
+  M("Que órgão filtra o sangue e produz a urina?", "Rim", ["Fígado", "Pulmão", "Coração"], "Os rins filtram o sangue e produzem a urina."),
+  M("Que sistema elimina o que o corpo não precisa, como a urina?", "Excretor", ["Digestivo", "Respiratório", "Circulatório"], "O sistema excretor elimina resíduos do corpo."),
+  M("Os vasos que levam o sangue do coração para o corpo chamam-se...", "artérias", ["veias", "brônquios", "nervos"], "As artérias levam o sangue do coração e as veias trazem-no de volta."),
+  M("Qual é a função dos pulmões?", "Trocar gases: entra oxigénio e sai dióxido de carbono", ["Bombear o sangue", "Digerir os alimentos", "Produzir a urina"], "Nos pulmões, o oxigénio passa para o sangue e o dióxido de carbono sai."),
+  M("Que músculo, por baixo dos pulmões, ajuda a respirar?", "Diafragma", ["Esófago", "Coração", "Bexiga"], "O diafragma desce e sobe quando respiramos."),
+  V("O esófago leva os alimentos da garganta até ao estômago.", true, "O esófago é o tubo que liga a garganta ao estômago."),
+  V("O intestino grosso absorve sobretudo água.", true, "No intestino grosso, a água é absorvida e o resto forma as fezes."),
+  V("O sangue só circula quando fazemos desporto.", false, "O sangue circula sempre. O coração só bate mais depressa com o esforço."),
+  M("O que fazem os glóbulos brancos?", "Defendem o corpo das doenças", ["Transportam o oxigénio", "Digerem os alimentos", "Produzem a urina"], "Os glóbulos brancos combatem os microrganismos que nos fazem mal."),
+  M("Qual destas é uma barreira do corpo contra os microrganismos?", "A pele", ["O fígado", "O rim", "A bexiga"], "A pele funciona como uma barreira que impede a entrada de microrganismos."),
+  M("Que mudança acontece na adolescência?", "O corpo cresce e a voz pode mudar", ["Nascem os dentes de leite", "Deixamos de precisar de dormir", "O corpo encolhe"], "Na adolescência o corpo muda: crescemos, a voz muda e surgem pelos."),
+  V("Na adolescência, as emoções e o humor também podem mudar.", true, "As mudanças são do corpo e também das emoções, e falar sobre elas ajuda."),
+  O("Ordena o caminho do alimento.", ["Boca", "Esófago", "Estômago", "Intestino delgado", "Intestino grosso"], "A comida passa pela boca, esófago, estômago, intestino delgado e intestino grosso."),
+  O("Ordena o caminho do ar que respiramos.", ["Nariz", "Traqueia", "Brônquios", "Pulmões"], "O ar passa pelo nariz, traqueia e brônquios, e chega aos pulmões."),
+  P("Liga cada sistema à sua função.", [["Digestivo", "Transforma os alimentos"], ["Respiratório", "Troca gases"], ["Circulatório", "Transporta o sangue"], ["Excretor", "Elimina resíduos"]], "Cada sistema tem uma função própria e todos trabalham em conjunto."),
+  P("Liga cada órgão ao seu sistema.", [["Coração", "Circulatório"], ["Pulmões", "Respiratório"], ["Estômago", "Digestivo"], ["Rins", "Excretor"]], "O coração está no sistema circulatório, os pulmões no respiratório, o estômago no digestivo e os rins no excretor."),
+];
+
+/* 4. Saúde e bem-estar */
+BANK.saude = [
+  M("Qual destes alimentos é um cereal ou derivado?", "Pão", ["Maçã", "Leite", "Peixe"], "O pão é feito de farinha de cereais."),
+  M("Que grupo da Roda dos Alimentos inclui o peixe e os ovos?", "Carne, pescado e ovos", ["Fruta", "Lacticínios", "Hortícolas"], "O peixe, a carne e os ovos formam um grupo da roda."),
+  M("Que grupo é rico em cálcio e fortalece ossos e dentes?", "Lacticínios", ["Fruta", "Cereais", "Gorduras e óleos"], "O leite, o iogurte e o queijo têm cálcio."),
+  M("O que está no centro da Roda dos Alimentos?", "A água", ["O pão", "O açúcar", "A carne"], "A água está no centro porque devemos bebê-la todos os dias."),
+  M("Quantos grupos de alimentos tem a Roda dos Alimentos, sem contar a água?", "7", ["5", "6", "8"], "A roda tem sete grupos de alimentos."),
+  V("Devemos comer mais fruta e hortícolas do que doces.", true, "A fruta e as hortícolas dão vitaminas, minerais e fibras."),
+  V("Beber muitos refrigerantes açucarados faz bem à saúde.", false, "Os refrigerantes têm muito açúcar. A melhor bebida é a água."),
+  M("O que faz uma vacina?", "Prepara o corpo para se defender de certas doenças", ["Cura qualquer doença", "Dá vitaminas", "Faz passar a febre"], "A vacina ensina o corpo a combater uma doença antes de ela chegar."),
+  M("Quantas vezes por dia se devem lavar os dentes, pelo menos?", "Duas vezes", ["Uma vez por semana", "Só quando dói", "Uma vez por mês"], "Lavar os dentes de manhã e à noite evita cáries."),
+  M("Quando devemos lavar as mãos?", "Antes de comer e depois de ir à casa de banho", ["Só aos domingos", "Nunca, se parecerem limpas", "Só depois de dormir"], "Lavar as mãos afasta microrganismos que causam doenças."),
+  M("Para que serve dormir bem?", "Descansar o corpo e ajudar a crescer e a aprender", ["Para ter mais fome", "Para não precisar de beber água", "Para perder as mãos"], "Durante o sono o corpo recupera e o cérebro organiza o que aprendeu."),
+  M("Qual é um bom hábito para a saúde?", "Fazer exercício físico regularmente", ["Passar horas seguidas no ecrã", "Saltar sempre o pequeno-almoço", "Beber pouca água"], "O exercício fortalece o corpo e ajuda a sentirmo-nos bem."),
+  V("Jogar videojogos o dia todo, sem pausas, pode causar dependência.", true, "É importante fazer pausas e ter tempo para brincar, estudar e dormir."),
+  M("Se alguém na internet te pede dados pessoais, o que deves fazer?", "Não os dar e contar a um adulto", ["Dar, se parecer simpático", "Responder depressa", "Partilhar com os amigos"], "Os dados pessoais, como a morada, não se dão a desconhecidos."),
+  M("Como evitar espalhar microrganismos quando espirramos?", "Tapar com o antebraço ou com um lenço de papel", ["Espirrar para o ar", "Tapar com a mão e tocar em tudo", "Chegar-se mais às outras pessoas"], "Assim os microrganismos não passam para os outros nem para as superfícies."),
+  M("Qual destes alimentos é uma leguminosa?", "Feijão", ["Alface", "Arroz", "Queijo"], "O feijão, o grão e as lentilhas são leguminosas."),
+  P("Liga cada alimento ao seu grupo.", [["Pão", "Cereais"], ["Cenoura", "Hortícolas"], ["Iogurte", "Lacticínios"], ["Grão-de-bico", "Leguminosas"]], "Cada alimento pertence a um grupo da roda."),
+  P("Liga cada hábito ao seu benefício.", [["Lavar as mãos", "Evitar microrganismos"], ["Escovar os dentes", "Evitar cáries"], ["Fazer exercício", "Fortalecer o corpo"], ["Beber água", "Manter o corpo hidratado"]], "Pequenos hábitos protegem a saúde todos os dias."),
+];
+
+/* 5. Seres vivos */
+BANK.vida = [
+  M("Os animais que têm coluna vertebral chamam-se...", "vertebrados", ["invertebrados", "ovíparos", "herbívoros"], "Mamíferos, aves, répteis, anfíbios e peixes são vertebrados."),
+  M("Qual destes animais é um mamífero?", "Golfinho", ["Tubarão", "Sardinha", "Tartaruga"], "O golfinho respira ar e as crias bebem leite da mãe: é um mamífero."),
+  M("A andorinha é...", "uma ave", ["um mamífero", "um réptil", "um peixe"], "As aves têm penas e bico."),
+  M("Qual destes animais é um réptil?", "Lagarto", ["Rã", "Salmão", "Coelho"], "Os répteis têm o corpo coberto de escamas."),
+  M("A rã é um...", "anfíbio", ["réptil", "peixe", "mamífero"], "Os anfíbios vivem parte da vida na água e parte em terra."),
+  M("Qual destes animais é um invertebrado?", "Aranha", ["Sardinha", "Cobra", "Sapo"], "A aranha não tem coluna vertebral."),
+  V("Todos os insetos adultos têm seis patas.", true, "Os insetos têm o corpo dividido em três partes e seis patas."),
+  V("A baleia é um peixe.", false, "A baleia é um mamífero: respira ar e amamenta as crias."),
+  M("Os animais que nascem de ovos chamam-se...", "ovíparos", ["vivíparos", "herbívoros", "carnívoros"], "As aves e os répteis, por exemplo, são ovíparos."),
+  M("Como se chama o animal que come plantas e animais?", "Omnívoro", ["Herbívoro", "Carnívoro", "Vertebrado"], "Omnívoro come de tudo. O herbívoro come plantas e o carnívoro come carne."),
+  M("O que significa estar em vias de extinção?", "Haver tão poucos que podem desaparecer", ["Viver só no mar", "Ser muito grande", "Dormir no inverno"], "Se nada for feito, a espécie pode desaparecer para sempre."),
+  M("Qual destes animais já está extinto?", "Mamute", ["Elefante", "Lobo-ibérico", "Lince-ibérico"], "O mamute desapareceu há milhares de anos."),
+  M("Qual destes animais ameaçados vive na Península Ibérica?", "Lince-ibérico", ["Leão", "Urso-polar", "Canguru"], "O lince-ibérico é um dos felinos mais ameaçados do mundo."),
+  M("Que causa pode levar uma espécie à extinção?", "A destruição do seu habitat", ["Boa alimentação", "Proteção das florestas", "Mais abrigos"], "Sem casa nem comida, os animais não sobrevivem."),
+  M("O que é uma espécie invasora?", "Uma espécie vinda de fora que ameaça as espécies locais", ["Uma espécie que vive no deserto", "Uma espécie protegida por lei", "Um animal de estimação"], "As espécies invasoras competem com as espécies que já viviam no local."),
+  M("A vespa-asiática é um exemplo de...", "espécie invasora", ["animal em extinção", "planta venenosa", "animal vertebrado"], "A vespa-asiática chegou de fora e prejudica as abelhas."),
+  M("De que árvore se tira a cortiça?", "Sobreiro", ["Pinheiro", "Carvalho", "Oliveira"], "A cortiça é a casca do sobreiro, e Portugal é o maior produtor do mundo."),
+  M("As abelhas ajudam as plantas a...", "reproduzir-se, levando o pólen de flor em flor", ["crescer sem água", "ficar sem folhas", "viver debaixo da terra"], "Ao passar de flor em flor, as abelhas fazem a polinização."),
+  O("Ordena as fases da vida de uma borboleta.", ["Ovo", "Lagarta", "Crisálida", "Borboleta"], "A borboleta nasce de um ovo, torna-se lagarta, depois crisálida e por fim borboleta."),
+  P("Liga cada animal ao seu grupo.", [["Cão", "Mamífero"], ["Águia", "Ave"], ["Salmão", "Peixe"], ["Rã", "Anfíbio"]], "Cada grupo tem características próprias."),
+  P("Liga cada animal ao que come.", [["Coelho", "Herbívoro"], ["Lobo", "Carnívoro"], ["Urso", "Omnívoro"]], "O coelho come plantas, o lobo come carne e o urso come um pouco de tudo."),
+];
+
+/* 6. Ambiente */
+BANK.amb = [
+  M("De que cor é o ecoponto do papel e do cartão?", "Azul", ["Amarelo", "Verde", "Vermelho"], "Papel e cartão vão para o ecoponto azul."),
+  M("Em que ecoponto se deita o vidro?", "Verde", ["Azul", "Amarelo", "Cinzento"], "O vidro vai para o ecoponto verde, o vidrão."),
+  M("Em que ecoponto se deitam as embalagens de plástico e de metal?", "Amarelo", ["Azul", "Verde", "Castanho"], "Plástico e metal vão para o ecoponto amarelo."),
+  M("Quais são os três R da sustentabilidade?", "Reduzir, reutilizar, reciclar", ["Rasgar, roubar, recolher", "Reter, reclamar, regar", "Reduzir, rejeitar, rasgar"], "Primeiro reduzimos o lixo, depois reutilizamos e por fim reciclamos."),
+  M("Qual destas energias é renovável?", "Energia solar", ["Carvão", "Petróleo", "Gás natural"], "A energia do Sol não se esgota."),
+  M("Os aerogeradores produzem eletricidade com...", "o vento", ["o carvão", "o gás", "a Lua"], "A energia eólica vem do vento."),
+  M("Uma barragem produz eletricidade com...", "a força da água", ["o vento", "o petróleo", "o calor do Sol"], "A água cai e faz girar as turbinas: é a energia hídrica."),
+  V("O petróleo é uma energia renovável.", false, "O petróleo demora milhões de anos a formar-se e acaba. É uma energia não renovável."),
+  M("O que está a causar o aquecimento global?", "O excesso de gases com efeito de estufa", ["O excesso de chuva", "A falta de vento", "A Lua"], "Queimar combustíveis fósseis liberta gases que aquecem o planeta."),
+  M("Qual destas ações polui o oceano?", "Deitar plástico ao mar", ["Apanhar o lixo da praia", "Reciclar", "Usar saco reutilizável"], "O plástico faz mal aos animais marinhos."),
+  M("O que é a sobrepesca?", "Pescar mais peixe do que o que consegue nascer", ["Pescar só com cana", "Pescar à noite", "Criar peixe em aquário"], "A sobrepesca faz diminuir as populações de peixes."),
+  M("O solo usado para cultivar cereais é de uso...", "agrícola", ["urbano", "industrial", "dunar"], "Solo agrícola serve para produzir alimentos."),
+  M("Onde há casas, ruas e prédios, o uso do solo é...", "urbano", ["agrícola", "florestal", "dunar"], "É o uso urbano do solo."),
+  M("Uma zona com pinheiros e sobreiros é de uso do solo...", "florestal", ["urbano", "industrial", "agrícola"], "As florestas são de uso florestal."),
+  M("Qual é uma forma de poupar água?", "Fechar a torneira ao lavar os dentes", ["Tomar banhos muito longos", "Deixar a torneira a pingar", "Regar com a mangueira aberta o dia todo"], "Fechar a torneira poupa muitos litros de água."),
+  V("Plantar árvores, a reflorestação, ajuda o ambiente.", true, "As árvores guardam carbono, dão abrigo aos animais e protegem o solo."),
+  M("O que faz o oceano pelo planeta?", "Produz oxigénio e absorve carbono", ["Produz só sal", "Aquece as florestas", "Não faz nada"], "O oceano produz uma grande parte do oxigénio e absorve carbono."),
+  M("Qual destes é um exemplo de reutilizar?", "Usar um frasco de vidro como porta-lápis", ["Deitar o frasco no lixo comum", "Partir o frasco", "Comprar um frasco novo todos os dias"], "Reutilizar é dar uma nova utilidade a um objeto."),
+  M("O que é uma área protegida?", "Uma zona onde a natureza é protegida por lei", ["Uma zona sem árvores", "Uma zona só para construir", "Uma zona proibida a animais"], "Nas áreas protegidas, como os parques naturais, cuida-se da natureza."),
+  P("Liga cada resíduo ao sítio certo.", [["Jornal", "Ecoponto azul"], ["Frasco de vidro", "Ecoponto verde"], ["Lata de atum", "Ecoponto amarelo"], ["Pilhas usadas", "Pilhão"]], "Separar o lixo ajuda a reciclar."),
+];
+
+/* 7. Terra e Universo */
+BANK.terra = [
+  M("Qual é o planeta mais próximo do Sol?", "Mercúrio", ["Vénus", "Terra", "Marte"], "Mercúrio é o primeiro planeta a contar do Sol."),
+  M("A Terra é o ... planeta a contar do Sol.", "terceiro", ["segundo", "quarto", "quinto"], "Mercúrio, Vénus e depois a Terra."),
+  M("Quantos planetas tem o Sistema Solar?", "8", ["7", "9", "10"], "Mercúrio, Vénus, Terra, Marte, Júpiter, Saturno, Úrano e Neptuno."),
+  M("O Sol é...", "uma estrela", ["um planeta", "um satélite", "um cometa"], "O Sol é a estrela que dá luz e calor à Terra."),
+  M("A Lua é...", "o satélite natural da Terra", ["um planeta", "uma estrela", "um cometa"], "A Lua gira à volta da Terra."),
+  M("Qual é o maior planeta do Sistema Solar?", "Júpiter", ["Saturno", "Terra", "Neptuno"], "Júpiter é o maior planeta."),
+  M("Qual é o planeta vermelho?", "Marte", ["Vénus", "Mercúrio", "Úrano"], "A cor de Marte vem do óxido de ferro no seu solo."),
+  M("Qual é o planeta conhecido pelos seus anéis?", "Saturno", ["Marte", "Vénus", "Mercúrio"], "Os anéis de Saturno são feitos de gelo e rocha."),
+  M("O movimento da Terra à volta de si mesma chama-se...", "rotação", ["translação", "erosão", "inclinação"], "A rotação demora cerca de 24 horas."),
+  M("A rotação da Terra origina...", "o dia e a noite", ["as estações do ano", "os sismos", "os vulcões"], "Quando uma zona da Terra está virada para o Sol é dia, quando não está é noite."),
+  M("A translação da Terra à volta do Sol demora cerca de...", "365 dias (um ano)", ["24 horas", "30 dias", "7 dias"], "Uma volta completa ao Sol é um ano."),
+  M("Que movimento da Terra, com a inclinação do seu eixo, origina as estações do ano?", "Translação", ["Rotação", "Erosão", "Sismo"], "Ao dar a volta ao Sol, cada zona recebe luz de forma diferente ao longo do ano."),
+  M("Quais são as camadas da Terra, de fora para dentro?", "Crosta, manto e núcleo", ["Núcleo, manto e crosta", "Manto, crosta e núcleo", "Crosta, núcleo e manto"], "Vivemos sobre a crosta. Por baixo está o manto e no centro o núcleo."),
+  M("O que sai de um vulcão em erupção?", "Lava, cinzas e gases", ["Água doce e peixes", "Só vento", "Areia e conchas"], "O magma sobe e sai como lava."),
+  M("Como se chama a rocha derretida que está dentro da Terra?", "Magma", ["Cinza", "Granito", "Carvão"], "Quando o magma sai do vulcão, passa a chamar-se lava."),
+  M("O que é um sismo?", "Um tremor de terra", ["Uma tempestade", "Uma onda do mar", "Uma erupção de cinzas"], "Os sismos acontecem quando as placas da crosta se movem."),
+  V("As ilhas dos Açores têm origem vulcânica.", true, "Os Açores nasceram de vulcões e ainda há atividade vulcânica nas ilhas."),
+  M("Qual destas formas de relevo é uma zona baixa e plana?", "Planície", ["Montanha", "Serra", "Colina"], "A planície é um terreno plano e de baixa altitude."),
+  M("O que desgasta as rochas ao longo do tempo (erosão)?", "O vento e a água", ["A Lua cheia", "O som", "A sombra"], "O vento, a água e até os seres vivos desgastam as rochas."),
+  M("Num rio, a nascente é...", "onde o rio começa", ["onde o rio acaba", "onde recebe afluentes", "o fundo do rio"], "O rio nasce na nascente e termina na foz."),
+  O("Ordena os planetas do mais próximo ao mais afastado do Sol.", ["Mercúrio", "Vénus", "Terra", "Marte"], "Mercúrio, Vénus, Terra e Marte."),
+  P("Liga cada planeta à sua característica.", [["Marte", "Planeta vermelho"], ["Saturno", "Tem anéis"], ["Júpiter", "O maior"], ["Mercúrio", "O mais perto do Sol"]], "Cada planeta tem algo que o distingue."),
+];
+
+/* 8. Ciência e tecnologia */
+BANK.cien = [
+  M("Que peças formam um circuito elétrico simples?", "Pilha, fios e lâmpada", ["Pilha, água e lâmpada", "Lâmpada e borracha", "Fios e papel"], "Com pilha, fios e lâmpada ligados forma-se um circuito."),
+  M("Para a lâmpada acender, o circuito tem de estar...", "fechado", ["aberto", "molhado", "frio"], "Se o circuito estiver aberto, a corrente não passa."),
+  M("Qual destes materiais é condutor elétrico?", "Cobre", ["Borracha", "Plástico", "Madeira"], "Os metais, como o cobre, deixam passar a corrente."),
+  M("Qual destes materiais é isolador elétrico?", "Borracha", ["Ferro", "Alumínio", "Cobre"], "A borracha não deixa passar a corrente."),
+  M("Os fios elétricos têm uma capa de plástico porque o plástico...", "é isolador e protege-nos", ["conduz melhor a corrente", "faz a corrente andar mais depressa", "dá cor à luz"], "O plástico isola o metal e evita choques elétricos."),
+  M("Qual destas regras de segurança está certa?", "Nunca mexer em tomadas com as mãos molhadas", ["Enfiar objetos metálicos nas tomadas", "Puxar pelo fio para desligar", "Usar aparelhos dentro da banheira"], "A água conduz eletricidade e é muito perigosa."),
+  V("Podemos meter um garfo numa tomada para ver o que acontece.", false, "Nunca! A tomada pode causar um choque elétrico muito perigoso."),
+  M("Qual destas rochas é muito dura e é formada por quartzo, feldspato e mica?", "Granito", ["Calcário", "Giz", "Areia"], "O granito é uma rocha dura e muito usada na construção."),
+  M("O calcário é usado no fabrico de...", "cimento", ["pilhas", "borracha", "plástico"], "O cimento fabrica-se a partir do calcário."),
+  M("Um solo permeável é um solo que...", "deixa passar a água", ["não tem minerais", "só tem rochas", "é sempre fértil"], "Num solo permeável, a água infiltra-se com facilidade."),
+  M("Qual destes solos é o mais permeável?", "Solo arenoso", ["Solo argiloso", "Solo humoso"], "A areia tem espaços grandes entre os grãos."),
+  M("Que solo é muito fértil por ter muito húmus?", "Solo humoso", ["Solo arenoso", "Solo argiloso"], "O húmus vem de restos de plantas e animais e alimenta as plantas."),
+  M("Qual destes é um objeto analógico?", "Relógio de ponteiros", ["Telemóvel", "Tablet", "Computador"], "O relógio de ponteiros mostra a hora com ponteiros, sem ecrã digital."),
+  M("Qual destes é um objeto digital?", "Tablet", ["Régua", "Relógio de sol", "Livro de papel"], "Os objetos digitais usam números e ecrãs."),
+  M("Que tecnologia ajuda a prever tempestades?", "Satélites meteorológicos", ["Lápis", "Bússola", "Régua"], "Os satélites observam as nuvens e ajudam a prever o tempo."),
+  M("Que tecnologia permite explorar o espaço?", "Foguetões e telescópios", ["Carroças", "Bicicletas", "Moinhos"], "Foguetões levam sondas ao espaço e telescópios observam o universo."),
+  M("Numa experiência, o que é uma previsão (ou hipótese)?", "O que achamos que vai acontecer, antes de testar", ["O resultado final", "O material usado", "A conclusão"], "Primeiro prevemos, depois experimentamos e comparamos."),
+  M("Num teste justo, quantas coisas mudamos de cada vez?", "Só uma", ["Todas", "Duas", "Nenhuma"], "Se mudarmos só uma coisa, sabemos o que causou o resultado."),
+  M("Depois de fazer a experiência, o que devemos fazer?", "Registar os resultados e tirar conclusões", ["Esquecer tudo", "Mudar os resultados", "Deitar fora os materiais sem ver"], "Registar e comparar com a previsão é parte do método científico."),
+  P("Liga cada material ao seu tipo.", [["Cobre", "Condutor"], ["Ferro", "Condutor"], ["Borracha", "Isolador"], ["Plástico", "Isolador"]], "Os metais são condutores. A borracha e o plástico são isoladores."),
+  P("Liga cada objeto ao seu tipo.", [["Relógio de ponteiros", "Analógico"], ["Telemóvel", "Digital"], ["Termómetro de mercúrio", "Analógico"], ["Tablet", "Digital"]], "Os digitais têm ecrã e números. Os analógicos mostram valores de forma contínua."),
+];
+
+/* Mundos e cromos. r: 1 comum, 2 rara, 3 lendária */
+const WORLDS = [
+  { id: "pt", name: "Portugal", sub: "Mapa, relevo, rios e ilhas", e: "🗺️", c: "#E5483B" },
+  { id: "hist", name: "História", sub: "Dos reis ao 25 de abril", e: "🏰", c: "#B5651D" },
+  { id: "corpo", name: "Corpo humano", sub: "Sistemas e defesas", e: "❤️", c: "#E0488F" },
+  { id: "saude", name: "Saúde", sub: "Alimentação e bons hábitos", e: "🍎", c: "#1FA85A" },
+  { id: "vida", name: "Seres vivos", sub: "Animais, plantas e extinção", e: "🦋", c: "#5E9A1B" },
+  { id: "amb", name: "Ambiente", sub: "Reciclar, energia e oceano", e: "♻️", c: "#16968F" },
+  { id: "terra", name: "Terra e espaço", sub: "Planetas, vulcões e rios", e: "🌍", c: "#5B5BD6" },
+  { id: "cien", name: "Ciência", sub: "Eletricidade, rochas e tecnologia", e: "🔬", c: "#D98A00" },
+];
+const WLD = Object.fromEntries(WORLDS.map((w) => [w.id, w]));
+
+const CROMOS = [
+  { w: "pt", e: "🏔️", n: "Serra da Estrela", f: "A Torre, o ponto mais alto de Portugal continental, tem 1993 metros.", r: 2 },
+  { w: "pt", e: "🌋", n: "Ilha do Pico", f: "A montanha do Pico, nos Açores, é a mais alta de Portugal: 2351 metros.", r: 3 },
+  { w: "pt", e: "🌊", n: "Rio Tejo", f: "É o maior rio da Península Ibérica e desagua junto a Lisboa.", r: 1 },
+  { w: "pt", e: "🍇", n: "Vale do Douro", f: "Aqui crescem as vinhas do vinho do Porto.", r: 1 },
+  { w: "pt", e: "🗼", n: "Torre de Belém", f: "Fica em Lisboa e é Património Mundial da UNESCO.", r: 2 },
+  { w: "pt", e: "🌴", n: "Madeira", f: "Arquipélago atlântico de Portugal. A capital é o Funchal.", r: 1 },
+
+  { w: "hist", e: "👑", n: "D. Afonso Henriques", f: "Foi o primeiro rei de Portugal.", r: 3 },
+  { w: "hist", e: "⛵", n: "Caravela", f: "O navio leve e rápido dos navegadores portugueses.", r: 1 },
+  { w: "hist", e: "⚓", n: "Vasco da Gama", f: "Chegou à Índia por mar em 1498.", r: 2 },
+  { w: "hist", e: "⚔️", n: "Restauração", f: "A 1 de dezembro de 1640, Portugal voltou a ter um rei português.", r: 2 },
+  { w: "hist", e: "🏛️", n: "República", f: "Foi implantada a 5 de outubro de 1910.", r: 1 },
+  { w: "hist", e: "🎶", n: "Grândola, Vila Morena", f: "A canção que serviu de senha à revolução de 25 de abril de 1974.", r: 1 },
+
+  { w: "corpo", e: "❤️", n: "Coração", f: "É um músculo que bombeia o sangue sem parar.", r: 1 },
+  { w: "corpo", e: "💨", n: "Pulmões", f: "Trocam gases: o oxigénio entra e o dióxido de carbono sai.", r: 1 },
+  { w: "corpo", e: "🧠", n: "Cérebro", f: "Comanda o corpo e guarda o que aprendemos.", r: 2 },
+  { w: "corpo", e: "🦴", n: "Fémur", f: "É o maior osso do corpo humano.", r: 2 },
+  { w: "corpo", e: "🍽️", n: "Intestino delgado", f: "É aqui que os nutrientes passam para o sangue.", r: 1 },
+  { w: "corpo", e: "🩸", n: "Glóbulos brancos", f: "São células do sangue que defendem o corpo das doenças.", r: 3 },
+
+  { w: "saude", e: "🥦", n: "Hortícolas", f: "Dão vitaminas, minerais e fibras.", r: 1 },
+  { w: "saude", e: "🥛", n: "Lacticínios", f: "Têm cálcio, que fortalece ossos e dentes.", r: 1 },
+  { w: "saude", e: "💧", n: "Água", f: "Está no centro da Roda dos Alimentos: bebe-a todos os dias.", r: 1 },
+  { w: "saude", e: "💉", n: "Vacina", f: "Prepara o corpo para se defender de certas doenças.", r: 2 },
+  { w: "saude", e: "😴", n: "Sono", f: "Dormir bem ajuda a crescer e a aprender.", r: 2 },
+  { w: "saude", e: "🧼", n: "Mãos limpas", f: "Lavar as mãos afasta microrganismos que causam doenças.", r: 3 },
+
+  { w: "vida", e: "🐺", n: "Lobo-ibérico", f: "Vive sobretudo no norte de Portugal e está ameaçado.", r: 2 },
+  { w: "vida", e: "🐆", n: "Lince-ibérico", f: "É um dos felinos mais ameaçados do mundo.", r: 3 },
+  { w: "vida", e: "🦅", n: "Águia", f: "Ave de rapina com asas largas e vista muito apurada.", r: 1 },
+  { w: "vida", e: "🐢", n: "Tartaruga-marinha", f: "O plástico no mar põe-na em perigo.", r: 2 },
+  { w: "vida", e: "🐝", n: "Abelha", f: "Leva o pólen de flor em flor e ajuda as plantas a reproduzirem-se.", r: 1 },
+  { w: "vida", e: "🌳", n: "Sobreiro", f: "Dele tira-se a cortiça. Portugal é o maior produtor do mundo.", r: 1 },
+
+  { w: "amb", e: "♻️", n: "Reciclar", f: "Dá nova vida ao papel, ao vidro, ao plástico e ao metal.", r: 1 },
+  { w: "amb", e: "☀️", n: "Energia solar", f: "É uma energia renovável que vem do Sol.", r: 1 },
+  { w: "amb", e: "🌬️", n: "Energia eólica", f: "Os aerogeradores produzem eletricidade com o vento.", r: 1 },
+  { w: "amb", e: "🌊", n: "Oceano", f: "Produz grande parte do oxigénio que respiramos e absorve carbono.", r: 3 },
+  { w: "amb", e: "🌲", n: "Floresta", f: "Reflorestar ajuda o clima e protege os animais.", r: 2 },
+  { w: "amb", e: "🚰", n: "Poupar água", f: "Fechar a torneira ao lavar os dentes poupa muitos litros.", r: 2 },
+
+  { w: "terra", e: "🌞", n: "Sol", f: "É uma estrela e está no centro do Sistema Solar.", r: 1 },
+  { w: "terra", e: "🌍", n: "Terra", f: "É o terceiro planeta a contar do Sol.", r: 1 },
+  { w: "terra", e: "🌙", n: "Lua", f: "É o satélite natural da Terra.", r: 1 },
+  { w: "terra", e: "🔭", n: "Telescópio", f: "Permite observar planetas e estrelas muito distantes.", r: 2 },
+  { w: "terra", e: "🌋", n: "Vulcão", f: "O magma sobe do interior da Terra e sai como lava.", r: 2 },
+  { w: "terra", e: "🌌", n: "Via Láctea", f: "É a galáxia onde fica o nosso Sistema Solar.", r: 3 },
+
+  { w: "cien", e: "💡", n: "Circuito elétrico", f: "Precisa de pilha, fios e lâmpada ligados em circuito fechado.", r: 1 },
+  { w: "cien", e: "🔌", n: "Isoladores", f: "O plástico e a borracha não deixam passar a corrente.", r: 1 },
+  { w: "cien", e: "⛰️", n: "Granito", f: "Rocha dura formada por quartzo, feldspato e mica.", r: 2 },
+  { w: "cien", e: "🧪", n: "Experiência", f: "Num teste justo, muda-se só uma coisa de cada vez.", r: 2 },
+  { w: "cien", e: "📱", n: "Telemóvel", f: "É um objeto digital que juntou telefone, câmara e muito mais.", r: 1 },
+  { w: "cien", e: "🚀", n: "Foguetão", f: "A tecnologia permite-nos explorar o espaço.", r: 3 },
+];
+CROMOS.forEach((c, i) => (c.id = i));
+const RAR = { 1: "Comum", 2: "Rara", 3: "Lendária" };
+const LEVELS = ["Curioso", "Observador", "Explorador", "Descobridor", "Investigador", "Naturalista", "Cientista", "Guardião", "Sábio", "Mestre Explorador"];
+
+/* Sons sintetizados (WebAudio) + música de fundo opcional. Só arranca depois de um toque. */
+const SND = (() => {
+  const AC = window.AudioContext || window.webkitAudioContext;
+  let ctx = null, master = null, mbus = null, sfxOn = true, musOn = true, timer = 0, step = 0, nextT = 0;
+  const hz = (n) => 440 * Math.pow(2, (n - 69) / 12);
+
+  function unlock() {
+    if (!AC) return false;
+    if (!ctx) {
+      try {
+        ctx = new AC();
+        master = ctx.createGain();
+        master.gain.value = 0.6;
+        master.connect(ctx.destination);
+        mbus = ctx.createGain();
+        mbus.gain.value = 0.1;
+        mbus.connect(master);
+      } catch (e) { ctx = null; return false; }
+      if (musOn) startM();
+    }
+    if (ctx.state === "suspended") ctx.resume().catch(() => {});
+    return true;
+  }
+
+  function tone(f, t = 0, d = 0.15, type = "sine", v = 0.3, to = null, bus = master) {
+    if (!ctx) return;
+    const t0 = ctx.currentTime + t, o = ctx.createOscillator(), g = ctx.createGain();
+    o.type = type;
+    o.frequency.setValueAtTime(f, t0);
+    if (to) o.frequency.exponentialRampToValueAtTime(to, t0 + d);
+    g.gain.setValueAtTime(0.0001, t0);
+    g.gain.exponentialRampToValueAtTime(v, t0 + 0.012);
+    g.gain.exponentialRampToValueAtTime(0.0001, t0 + d);
+    o.connect(g);
+    g.connect(bus);
+    o.start(t0);
+    o.stop(t0 + d + 0.03);
+  }
+
+  function noise(t, d, v, f) {
+    if (!ctx) return;
+    const n = Math.floor(ctx.sampleRate * d), b = ctx.createBuffer(1, n, ctx.sampleRate), a = b.getChannelData(0);
+    for (let i = 0; i < n; i++) a[i] = (Math.random() * 2 - 1) * (1 - i / n);
+    const s = ctx.createBufferSource(), fl = ctx.createBiquadFilter(), g = ctx.createGain();
+    s.buffer = b;
+    fl.type = "bandpass";
+    fl.frequency.value = f;
+    g.gain.value = v;
+    s.connect(fl);
+    fl.connect(g);
+    g.connect(master);
+    s.start(ctx.currentTime + t);
+  }
+
+  const arp = (notes, gap, d, type, v, base = 0) => notes.forEach((n, i) => tone(hz(n), base + i * gap, d, type, v));
+
+  const FX = {
+    tap: () => tone(660, 0, 0.05, "triangle", 0.14),
+    ok: (c = 1) => {
+      const b = 64 + Math.min(c, 9);
+      arp([b, b + 4, b + 7, b + 12], 0.07, 0.16, "triangle", 0.3);
+    },
+    no: () => {
+      tone(230, 0, 0.28, "sawtooth", 0.16, 120);
+      tone(170, 0.13, 0.32, "square", 0.09, 90);
+    },
+    pair: () => arp([79, 84], 0.06, 0.12, "triangle", 0.22),
+    combo: () => arp([84, 88, 91, 96], 0.05, 0.14, "sine", 0.2, 0.28),
+    star: (i = 0) => {
+      tone(hz(72 + i * 4), 0, 0.3, "triangle", 0.3);
+      tone(hz(84 + i * 4), 0.05, 0.35, "sine", 0.18);
+    },
+    level: () => {
+      arp([67, 72, 76, 79, 84, 88], 0.11, 0.3, "triangle", 0.3);
+      arp([60, 64, 67, 72], 0.11, 0.5, "sine", 0.2);
+    },
+    pack: () => {
+      noise(0, 0.35, 0.5, 2500);
+      noise(0.1, 0.25, 0.4, 5000);
+      tone(120, 0.3, 0.3, "sine", 0.4, 50);
+    },
+    flip: () => tone(280, 0, 0.14, "square", 0.08, 700),
+    rare: () => arp([84, 88, 91, 96, 100, 103], 0.07, 0.3, "sine", 0.22),
+    coin: () => {
+      tone(hz(88), 0, 0.07, "square", 0.1);
+      tone(hz(95), 0.07, 0.22, "square", 0.1);
+    },
+    tick: () => tone(900, 0, 0.05, "square", 0.08),
+    start: () => arp([60, 64, 67, 72], 0.07, 0.14, "triangle", 0.25),
+    end: () => arp([72, 67, 64, 60], 0.12, 0.25, "triangle", 0.25),
+  };
+
+  function play(name, a) {
+    if (!sfxOn || !unlock()) return;
+    try { FX[name] && FX[name](a); } catch (e) {}
+  }
+
+  /* música: pentatónica sobre Dó–Lá–Fá–Sol, agendada com antecedência */
+  const ROOTS = [60, 57, 53, 55], PENT = [0, 2, 4, 7, 9, 12];
+  function stepPlay(s, t) {
+    const root = ROOTS[(s >> 3) & 3];
+    if (s % 4 === 0) tone(hz(root - 12), t, 0.5, "sine", 0.9, null, mbus);
+    if (Math.random() < 0.62) tone(hz(root + 12 + PENT[Math.floor(Math.random() * PENT.length)]), t, 0.24, "triangle", 0.5, null, mbus);
+    if (s % 8 === 0) [0, 4, 7].forEach((o) => tone(hz(root + o), t, 0.9, "sine", 0.22, null, mbus));
+  }
+  function sched() {
+    if (!ctx || !musOn) return;
+    while (nextT < ctx.currentTime + 0.35) {
+      stepPlay(step++, Math.max(0, nextT - ctx.currentTime));
+      nextT += 0.26;
+    }
+  }
+  function startM() {
+    if (timer || !ctx || !musOn) return;
+    nextT = ctx.currentTime + 0.05;
+    timer = setInterval(sched, 120);
+  }
+  function stopM() {
+    clearInterval(timer);
+    timer = 0;
+  }
+  document.addEventListener("visibilitychange", () => (document.hidden ? stopM() : startM()));
+
+  return {
+    unlock, play,
+    set(sfx, mus) { sfxOn = sfx; musOn = mus; },
+    setSfx(b) { sfxOn = b; },
+    setMusic(b) { musOn = b; if (b) { if (unlock()) startM(); } else stopM(); },
+  };
+})();
+
+/* Efeitos: confetti, "+XP" flutuante, vibração */
+const FX = (() => {
+  const cv = $("#fx"), cx = cv.getContext("2d");
+  const calm = window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const COL = ["#FFB020", "#7B5CFA", "#1FAE60", "#E8416A", "#4FB6FF", "#FFC93C"];
+  let ps = [], raf = 0, W = 0, H = 0;
+  function size() {
+    const d = Math.min(2, window.devicePixelRatio || 1);
+    W = window.innerWidth;
+    H = window.innerHeight;
+    cv.width = W * d;
+    cv.height = H * d;
+    cx.setTransform(d, 0, 0, d, 0, 0);
+  }
+  window.addEventListener("resize", size);
+  size();
+
+  function loop() {
+    cx.clearRect(0, 0, W, H);
+    ps = ps.filter((p) => p.y < H + 30 && p.life > 0);
+    for (const p of ps) {
+      p.vy += 0.22;
+      p.vx *= 0.99;
+      p.x += p.vx;
+      p.y += p.vy;
+      p.rot += p.vr;
+      p.life--;
+      cx.save();
+      cx.translate(p.x, p.y);
+      cx.rotate(p.rot);
+      cx.fillStyle = p.c;
+      cx.globalAlpha = Math.min(1, p.life / 25);
+      if (p.s) { cx.beginPath(); cx.arc(0, 0, p.r / 2, 0, 7); cx.fill(); } else cx.fillRect(-p.r / 2, -p.r / 4, p.r, p.r / 2);
+      cx.restore();
+    }
+    raf = ps.length ? requestAnimationFrame(loop) : 0;
+    if (!ps.length) cx.clearRect(0, 0, W, H);
+  }
+
+  function confetti(n = 70, x = W / 2, y = H * 0.4) {
+    if (calm) return;
+    for (let i = 0; i < n; i++) {
+      const a = Math.random() * Math.PI * 2, v = 4 + Math.random() * 9;
+      ps.push({ x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v - 5, r: 6 + Math.random() * 8, rot: Math.random() * 6, vr: (Math.random() - 0.5) * 0.4,
+        c: COL[i % COL.length], s: Math.random() < 0.3, life: 90 + Math.random() * 60 });
+    }
+    if (!raf) raf = requestAnimationFrame(loop);
+  }
+
+  function float(text, x, y) {
+    const d = document.createElement("div");
+    d.className = "floaty";
+    d.textContent = text;
+    d.style.left = x + "px";
+    d.style.top = y + "px";
+    document.body.appendChild(d);
+    setTimeout(() => d.remove(), 1000);
+  }
+
+  function vib(p) {
+    try { navigator.vibrate && navigator.vibrate(p); } catch (e) {}
+  }
+  return { confetti, float, vib };
+})();
+
+/* Estado guardado, XP/níveis, escolha de perguntas e pacotes de cromos */
+const PACK_COST = 60;
+const ST = (() => {
+  const KEY = "explorador-v1";
+  const fresh = () => ({ name: "", xp: 0, coins: 30, packs: 1, streak: 0, lastDay: "", daily: "", col: {}, stars: {}, seen: {}, sfx: true, music: true, best: 0, ans: 0, right: 0 });
+  let s = fresh();
+  try {
+    const raw = JSON.parse(localStorage.getItem(KEY) || "null");
+    if (raw && typeof raw === "object") s = Object.assign(fresh(), raw);
+  } catch (e) {}
+
+  /* identificar perguntas */
+  Object.keys(BANK).forEach((w) => BANK[w].forEach((q, i) => { q.k = w + i; q.w = w; }));
+
+  const save = () => { try { localStorage.setItem(KEY, JSON.stringify(s)); } catch (e) {} };
+  const dstr = (d) => d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0");
+  const today = () => dstr(new Date());
+  const yesterday = () => { const d = new Date(); return dstr(new Date(d.getFullYear(), d.getMonth(), d.getDate() - 1)); };
+
+  /* níveis: o nível L pede 100+50*(L-1) XP */
+  const need = (L) => 100 + 50 * (L - 1);
+  const cum = (L) => 100 * (L - 1) + 25 * (L - 1) * (L - 2);
+  const level = (xp = s.xp) => { let L = 1; while (xp >= cum(L + 1)) L++; return L; };
+  const prog = () => { const L = level(); return (s.xp - cum(L)) / need(L); };
+  const addXp = (n) => { const from = level(); s.xp += n; return { from, to: level() }; };
+
+  const streakNow = () => (s.lastDay === today() || s.lastDay === yesterday() ? s.streak : 0);
+  const touch = () => {
+    const t = today();
+    if (s.lastDay === t) return 0;
+    s.streak = s.lastDay === yesterday() ? s.streak + 1 : 1;
+    s.lastDay = t;
+    return Math.min(s.streak, 7) * 5;
+  };
+
+  const mark = (q, ok) => {
+    const o = s.seen[q.k] || (s.seen[q.k] = { c: 0, m: 0 });
+    ok ? o.c++ : o.m++;
+    s.ans++;
+    if (ok) s.right++;
+    save();
+  };
+
+  /* perguntas novas e falhadas saem mais vezes */
+  const wt = (q) => { const o = s.seen[q.k]; return o ? Math.max(0.4, 1 + 2 * o.m - 0.6 * o.c) : 4; };
+  function sample(pool, n, maxHeavy) {
+    const items = pool.slice(), out = [];
+    let heavy = 0;
+    while (out.length < n && items.length) {
+      const ws = items.map((q) => ((q.t === "ord" || q.t === "pair") && heavy >= maxHeavy ? 0 : wt(q)));
+      let r = Math.random() * ws.reduce((a, b) => a + b, 0), i = -1;
+      for (let j = 0; j < ws.length; j++) { if (ws[j] <= 0) continue; i = j; r -= ws[j]; if (r <= 0) break; }
+      if (i < 0) break;
+      const q = items.splice(i, 1)[0];
+      if (q.t === "ord" || q.t === "pair") heavy++;
+      out.push(q);
+    }
+    return out;
+  }
+  const pick = (w, n) => sample(BANK[w], n, 2);
+  function mixed(n, types) {
+    const ws = shuf(WORLDS.map((w) => w.id)), used = new Set(), out = [];
+    let heavy = 0;
+    for (let i = 0; out.length < n && i < n * 3; i++) {
+      const pool = BANK[ws[i % ws.length]].filter((q) => !used.has(q.k) && (!types || types.includes(q.t)) && !((q.t === "ord" || q.t === "pair") && heavy >= 2));
+      const q = sample(pool, 1, 99)[0];
+      if (!q) continue;
+      used.add(q.k);
+      if (q.t === "ord" || q.t === "pair") heavy++;
+      out.push(q);
+    }
+    return out;
+  }
+
+  /* pacotes: 3 cromos, o último com mais hipóteses de ser raro */
+  const roll = (w) => { let r = Math.random() * w.reduce((a, b) => a + b, 0); for (let i = 0; i < w.length; i++) { r -= w[i]; if (r <= 0) return i; } return w.length - 1; };
+  function draw() {
+    const res = [], used = new Set();
+    for (let slot = 0; slot < 3; slot++) {
+      const r = roll(slot === 2 ? [40, 45, 15] : [70, 25, 5]) + 1;
+      let pool = CROMOS.filter((c) => c.r === r && !used.has(c.id));
+      if (!pool.length) pool = CROMOS.filter((c) => !used.has(c.id));
+      const ws = pool.map((c) => (s.col[c.id] ? 1 : 4));
+      let x = Math.random() * ws.reduce((a, b) => a + b, 0), k = 0;
+      for (; k < ws.length - 1; k++) { x -= ws[k]; if (x <= 0) break; }
+      const c = pool[k], isNew = !s.col[c.id];
+      s.col[c.id] = (s.col[c.id] || 0) + 1;
+      used.add(c.id);
+      const coins = isNew ? 0 : [0, 8, 14, 25][c.r];
+      s.coins += coins;
+      res.push({ c, isNew, coins });
+    }
+    save();
+    return res;
+  }
+
+  return { s, save, today, level, prog, addXp, streakNow, touch, mark, pick, mixed, draw };
+})();
+
+/* Mascote (a coruja Pinta) e ícones em SVG */
+function MASCOT(mood = "happy", cls = "") {
+  const sad = mood === "sad";
+  const eye = (cx) => `<g class="eye"><circle class="o-eye" cx="${cx}" cy="58" r="14"/><circle class="o-pupil" cx="${cx + 2}" cy="${sad ? 61 : 59}" r="7"/><circle fill="#fff" cx="${cx + 5}" cy="${sad ? 57 : 55}" r="2.6"/></g>`;
+  return `<svg class="mascot ${cls}" viewBox="0 0 120 124" aria-hidden="true">
+  <ellipse class="o-beak" cx="45" cy="115" rx="10" ry="5"/><ellipse class="o-beak" cx="75" cy="115" rx="10" ry="5"/>
+  <path class="o-dark" d="M22 62 Q6 84 24 104 Q32 86 31 66Z"/><path class="o-dark" d="M98 62 Q114 84 96 104 Q88 86 89 66Z"/>
+  <ellipse class="o-body" cx="60" cy="70" rx="40" ry="43"/>
+  <ellipse class="o-belly" cx="60" cy="88" rx="24" ry="24"/>
+  <path class="o-dark" d="M48 82 q4 5 8 0 M64 82 q4 5 8 0 M52 96 q4 5 8 0 M68 96 q-4 5 -8 0" opacity=".35" fill="none" stroke="#5A3FD6" stroke-width="3" stroke-linecap="round"/>
+  ${eye(44)}${eye(76)}
+  ${sad ? '<path class="o-line" d="M31 48 L52 41 M89 48 L68 41"/><path class="o-tear" d="M38 74 q-4 8 0 11 q4 -3 0 -11z"/>' : '<ellipse class="o-cheek" cx="30" cy="74" rx="6" ry="4"/><ellipse class="o-cheek" cx="90" cy="74" rx="6" ry="4"/>'}
+  <path class="o-beak" d="M53 68 L67 68 L60 82Z"/>
+  <ellipse class="o-hat" cx="60" cy="32" rx="38" ry="8"/><path class="o-hat" d="M37 32 Q38 6 60 6 Q82 6 83 32Z"/><rect class="o-band" x="37" y="23" width="46" height="7" rx="3"/>
+  </svg>`;
+}
+
+const ICON = {
+  star: (on, attr = "") => `<svg viewBox="0 0 24 24" ${attr} aria-hidden="true"><path d="M12 2l3 6.6 7.2.8-5.4 4.8 1.6 7.1L12 17.6 5.6 21.3l1.6-7.1L1.8 9.4 9 8.6z" fill="${on ? "#FFC93C" : "#D3E3F5"}" ${on ? 'stroke="#D98A00" stroke-width="1.3" stroke-linejoin="round"' : ""}/></svg>`,
+  flame: `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2c1 4 6 6 6 12a6 6 0 0 1-12 0c0-3 2-4 3-6 1 1 1 2 2 3 1-3 0-6 1-9z" fill="#FF7A1A"/><path d="M12 12c2 2 3 3 3 5a3 3 0 0 1-6 0c0-1 1-2 1-3 1 1 1 1 2 1z" fill="#FFD84A"/></svg>`,
+  coin: `<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10" fill="#FFC93C" stroke="#D98A00" stroke-width="2"/><circle cx="12" cy="12" r="5.5" fill="none" stroke="#D98A00" stroke-width="1.8"/></svg>`,
+  pack: `<svg viewBox="0 0 100 124" aria-hidden="true"><rect x="6" y="6" width="88" height="112" rx="12" fill="#7B5CFA" stroke="#fff" stroke-width="4"/><path d="M6 24h88M6 100h88" stroke="#fff" stroke-width="3" stroke-dasharray="6 5" opacity=".6"/><path d="M50 36l7 15 16 2-12 11 3 16-14-8-14 8 3-16-12-11 16-2z" fill="#FFC93C" stroke="#fff" stroke-width="3" stroke-linejoin="round"/><text x="50" y="97" text-anchor="middle" font-family="Baloo 2,sans-serif" font-weight="800" font-size="16" fill="#fff">CROMOS</text></svg>`,
+};
+
+/* Sobreposições, ecrã inicial, caderneta e abertura de pacotes */
+const OV = { q: [], open: false };
+function ovPush(fn) { OV.q.push(fn); if (!OV.open) ovNext(); }
+function ovNext() {
+  const fn = OV.q.shift();
+  if (!fn) { OV.open = false; $("#ov").hidden = true; return; }
+  OV.open = true;
+  $("#ov").hidden = false;
+  fn($("#ovbox"));
+}
+
+function cromoHTML(c, tag = "div", extra = "", n = 0) {
+  return `<${tag} class="cromo r${c.r} ${extra}" style="--c:${WLD[c.w].c}" ${tag === "button" ? `data-id="${c.id}"` : ""}><span class="e">${c.e}</span><b>${esc(c.n)}</b><small>${RAR[c.r]}</small>${n > 1 ? `<i class="n">×${n}</i>` : ""}</${tag}>`;
+}
+
+function renderHome() {
+  const s = ST.s, L = ST.level(), streak = ST.streakNow(), owned = Object.keys(s.col).length;
+  const dailyDone = s.daily === ST.today();
+  let pack;
+  if (s.packs > 0) pack = `<button class="packbar has" id="packbtn">${ICON.pack}<span><b>Tens ${s.packs} pacote${s.packs > 1 ? "s" : ""} de cromos!</b><small>Toca para abrir</small></span></button>`;
+  else if (s.coins >= PACK_COST) pack = `<button class="packbar has" id="packbtn">${ICON.pack}<span><b>Comprar um pacote</b><small>${PACK_COST} moedas</small></span></button>`;
+  else pack = `<button class="packbar" id="packbtn" disabled>${ICON.pack}<span><b>Próximo pacote</b><small>Faltam ${PACK_COST - s.coins} moedas · ou ganha 3 estrelas</small></span></button>`;
+  $("#home").innerHTML = `
+  <div class="card hud">
+    <div class="mas">${MASCOT("happy", streak >= 3 ? "fire" : "")}</div>
+    <div><div class="hello">Olá, ${esc(s.name || "Explorador")}!</div><div class="rank">Nível ${L} · ${LEVELS[Math.min(L - 1, LEVELS.length - 1)]}</div><div class="xp" role="progressbar" aria-label="Experiência"><i style="width:${Math.round(ST.prog() * 100)}%"></i></div></div>
+    <div class="hud-side"><span class="pill" aria-label="${streak} dias seguidos">${ICON.flame}${streak}</span><span class="pill" aria-label="${s.coins} moedas">${ICON.coin}${s.coins}</span></div>
+  </div>
+  ${pack}
+  <div class="duo">
+    <button class="btn sun" id="bDaily" ${dailyDone ? "disabled" : ""}>Desafio do dia<small>${dailyDone ? "Feito hoje ✓" : "10 perguntas · prémio"}</small></button>
+    <button class="btn berry" id="bFlash">Relâmpago ⚡<small>60 s · recorde ${s.best}</small></button>
+  </div>
+  <h2 class="sec">Escolhe um mundo</h2>
+  <div class="worlds">${WORLDS.map((w) => {
+    const have = CROMOS.filter((c) => c.w === w.id && s.col[c.id]).length, st = s.stars[w.id] || 0;
+    return `<button class="wcard" data-w="${w.id}" style="--c:${w.c}"><span class="cnt">${have}/6 🃏</span><span class="emo">${w.e}</span><h3>${w.name}</h3><small>${w.sub}</small><span class="stars">${[0, 1, 2].map((i) => ICON.star(i < st)).join("")}</span></button>`;
+  }).join("")}</div>
+  <button class="btn ghost" id="bAlb">📖 Caderneta de cromos<small>${owned} de ${CROMOS.length}</small></button>
+  <div class="tog"><button class="btn ghost" id="tgS" aria-pressed="${s.sfx}">🔊 Sons</button><button class="btn ghost" id="tgM" aria-pressed="${s.music}">🎵 Música</button></div>`;
+}
+
+function bindHome() {
+  $("#home").addEventListener("click", (e) => {
+    const b = e.target.closest("button");
+    if (!b || b.disabled) return;
+    SND.unlock();
+    SND.play("tap");
+    if (b.dataset.w) return startRound("world", b.dataset.w);
+    switch (b.id) {
+      case "packbtn":
+        if (ST.s.packs < 1 && ST.s.coins >= PACK_COST) { ST.s.coins -= PACK_COST; ST.s.packs++; ST.save(); SND.play("coin"); }
+        openPack();
+        break;
+      case "bDaily": startRound("daily"); break;
+      case "bFlash": startRound("flash"); break;
+      case "bAlb": renderAlbum(); show("album"); break;
+      case "tgS":
+        ST.s.sfx = !ST.s.sfx; SND.setSfx(ST.s.sfx); b.setAttribute("aria-pressed", ST.s.sfx); ST.save();
+        if (ST.s.sfx) SND.play("ok", 3);
+        break;
+      case "tgM":
+        ST.s.music = !ST.s.music; SND.setMusic(ST.s.music); b.setAttribute("aria-pressed", ST.s.music); ST.save();
+        break;
+    }
+  });
+}
+
+function renderAlbum() {
+  const s = ST.s, owned = Object.keys(s.col).length;
+  $("#album").innerHTML = `<div class="alb-head"><button class="x" id="aBack" aria-label="Voltar">←</button><h2>Caderneta</h2><span class="pill">🃏 ${owned}/${CROMOS.length}</span></div>
+  ${owned === CROMOS.length ? '<div class="card pad"><h3>🏆 Caderneta completa!</h3><p>És mesmo um Mestre Explorador.</p></div>' : ""}
+  ${WORLDS.map((w) => {
+    const list = CROMOS.filter((c) => c.w === w.id), have = list.filter((c) => s.col[c.id]).length;
+    return `<div class="card wsec"><h3><span>${w.e}</span> ${w.name} <i>${have}/${list.length}</i></h3><div class="cgrid">${list.map((c) => s.col[c.id] ? cromoHTML(c, "button", "", s.col[c.id]) : `<div class="cromo miss" style="--c:${w.c}"><span class="e">?</span><small>Falta</small></div>`).join("")}</div></div>`;
+  }).join("")}`;
+}
+
+function bindAlbum() {
+  $("#album").addEventListener("click", (e) => {
+    const b = e.target.closest("button");
+    if (!b) return;
+    SND.play("tap");
+    if (b.id === "aBack") { renderHome(); show("home"); return; }
+    const c = CROMOS[+b.dataset.id];
+    if (!c) return;
+    if (c.r === 3) SND.play("rare");
+    ovPush((box) => {
+      box.innerHTML = `${cromoHTML(c, "div", "big")}<p>${esc(c.f)}</p><button class="btn sun" id="ovok">Fechar</button>`;
+      $("#ovok").onclick = () => { SND.play("tap"); ovNext(); };
+    });
+  });
+}
+
+function openPack() {
+  if (ST.s.packs < 1) return;
+  ST.s.packs--;
+  const cards = ST.draw();
+  ovPush((box) => {
+    box.innerHTML = `<h2>Pacote de cromos!</h2><p>Toca no pacote para o abrir</p><button class="packart" id="pk" aria-label="Abrir pacote">${ICON.pack}</button>`;
+    $("#pk").onclick = () => {
+      SND.play("pack");
+      FX.vib(40);
+      $("#pk").classList.add("go");
+      setTimeout(() => reveal(box, cards), 450);
+    };
+  });
+}
+
+function reveal(box, cards) {
+  let n = 0;
+  box.innerHTML = `<h2>Os teus cromos!</h2><div class="flips">${cards.map((x, i) => `<button class="flip" data-i="${i}" aria-label="Virar cromo ${i + 1}"><span class="in"><span class="f">?</span><span class="b">${cromoHTML(x.c)}</span></span></button>`).join("")}</div><div class="dup" id="dp" aria-live="polite">Toca nos cromos para os virar</div><button class="btn sun" id="ovok" disabled>Continuar</button>`;
+  $$(".flip", box).forEach((f) => {
+    f.onclick = () => {
+      if (f.classList.contains("on")) return;
+      const x = cards[+f.dataset.i];
+      f.classList.add("on");
+      n++;
+      SND.play("flip");
+      setTimeout(() => {
+        if (x.c.r === 3) { SND.play("rare"); FX.confetti(110); FX.vib([60, 40, 60]); }
+        else if (x.c.r === 2) { SND.play("star", 1); FX.confetti(30); }
+        else SND.play("coin");
+        $("#dp").textContent = (x.isNew ? "Novo cromo! " : "Repetido: +" + x.coins + " moedas ") + (x.c.r === 3 ? "⭐ Lendário!" : x.c.r === 2 ? "✨ Raro!" : "");
+      }, 350);
+      if (n === cards.length) $("#ovok").disabled = false;
+    };
+  });
+  $("#ovok").onclick = () => {
+    SND.play("tap");
+    renderHome();
+    const rp = $("#rPack");
+    if (rp && ST.s.packs < 1) rp.hidden = true;
+    ovNext();
+  };
+}
+
+function namePrompt(box) {
+  box.innerHTML = `<div class="mas big">${MASCOT("happy")}</div><h2>Olá! Eu sou a Pinta.</h2><p>Vamos explorar o mundo juntos. Como te chamas?</p><input class="field" id="nm" maxlength="14" placeholder="O teu nome" autocomplete="off" aria-label="O teu nome"><button class="btn sun big" id="ovok">Vamos!</button>`;
+  $("#ovok").onclick = () => {
+    SND.unlock();
+    SND.play("start");
+    ST.s.name = ($("#nm").value || "").trim().slice(0, 14) || "Explorador";
+    ST.save();
+    renderHome();
+    ovNext();
+  };
+}
+
+/* Uma ronda: mundo (8), desafio do dia (10) ou relâmpago (60 s) */
+let R = null;
+const PRAISE = ["Boa!", "Certo!", "Muito bem!", "Fantástico!", "Que craque!", "Excelente!"];
+const HOT = ["Em chamas!", "Imparável!", "Super sequência!"];
+const LET = ["A", "B", "C", "D"];
+
+function answerText(q) {
+  if (q.t === "mc") return "Resposta: " + q.o[0];
+  if (q.t === "tf") return "Resposta: " + (q.a ? "Verdadeiro" : "Falso");
+  if (q.t === "ord") return "Ordem certa: " + q.items.join(" → ");
+  return q.pairs.map((p) => p[0] + " → " + p[1]).join(" · ");
+}
+
+function startRound(mode, w) {
+  const qs = mode === "world" ? ST.pick(w, 8) : mode === "daily" ? ST.mixed(10) : ST.mixed(40, ["mc", "tf"]);
+  R = { mode, w, qs, i: 0, ok: 0, combo: 0, best: 0, xp: 0, coins: 0, wrong: [], res: [], pw: { half: 1, skip: 1 }, over: false, locked: false, timer: 0, armT: 0, left: 60 };
+  $("#play").innerHTML = `<div class="play"><div class="bar"><button class="x" id="qx" aria-label="Sair">✕</button><div class="seg" id="seg"></div><span class="combo" id="cmb">${ICON.flame}<b>0</b></span></div>${mode === "flash" ? '<div class="tbar"><i style="animation-duration:60s"></i></div>' : ""}<div class="main" id="qm"></div><div class="foot" id="qf"></div></div>`;
+  show("play");
+  SND.play("start");
+  if (mode === "flash") R.timer = setInterval(tickFlash, 1000);
+  nextQ();
+}
+
+function tickFlash() {
+  if (!R || R.over) return;
+  R.left--;
+  updateSeg();
+  if (R.left > 0 && R.left <= 5) SND.play("tick");
+  if (R.left <= 0) finish();
+}
+
+function updateSeg() {
+  if (R.mode === "flash") { $("#seg").innerHTML = `<span class="pill">⏱ ${R.left} s · Certas ${R.ok}</span>`; return; }
+  $("#seg").innerHTML = R.qs.map((_, i) => `<i class="${R.res[i] === true ? "ok" : R.res[i] === false ? "bad" : i === R.i ? "cur" : ""}"></i>`).join("");
+}
+function updateCmb() {
+  const c = $("#cmb");
+  c.innerHTML = ICON.flame + "<b>" + R.combo + "</b>";
+  c.classList.toggle("hot", R.combo >= 3);
+}
+
+function nextQ() {
+  if (!R || R.over) return;
+  if (R.i >= R.qs.length) return finish();
+  const q = R.qs[R.i], w = WLD[q.w];
+  R.q = q; R.locked = false; R.mist = 0;
+  updateSeg(); updateCmb();
+  let body = "";
+  if (q.t === "mc") {
+    R.opts = shuf(q.o);
+    body = `<div class="opts">${R.opts.map((o, i) => `<button class="opt" data-v="${i}"><span class="k">${LET[i]}</span><span>${esc(o)}</span></button>`).join("")}</div>`;
+  } else if (q.t === "tf") {
+    body = `<div class="opts tf"><button class="opt" data-v="1">Verdadeiro</button><button class="opt" data-v="0">Falso</button></div>`;
+  } else if (q.t === "ord") {
+    const n = q.items.length, idx = [...Array(n).keys()];
+    let p = shuf(idx);
+    for (let k = 0; k < 8 && p.every((v, i) => v === i); k++) p = shuf(idx);
+    R.pool = p; R.slots = [];
+    body = `<div class="slots" aria-label="A tua ordem"></div><div class="pool"></div>`;
+  } else {
+    const n = q.pairs.length, idx = [...Array(n).keys()];
+    R.L = shuf(idx);
+    R.Rr = shuf(idx);
+    for (let k = 0; k < 8 && n > 2 && R.Rr.every((v, i) => v === R.L[i]); k++) R.Rr = shuf(idx);
+    R.sel = -1; R.matched = 0;
+    body = `<div class="pairs"><div class="col">${R.L.map((i) => `<button class="pbtn" data-l="${i}">${esc(q.pairs[i][0])}</button>`).join("")}</div><div class="col">${R.Rr.map((i) => `<button class="pbtn" data-r="${i}">${esc(q.pairs[i][1])}</button>`).join("")}</div></div>`;
+  }
+  const hint = q.t === "ord" ? "Toca nos cartões pela ordem certa." : q.t === "pair" ? "Toca num cartão da esquerda e depois no par da direita." : "";
+  $("#qm").innerHTML = `<div class="card qcard" style="--c:${w.c}"><span class="qtag">${w.e} ${w.name}</span><h2 class="qtext">${esc(q.q)}</h2>${hint ? `<small>${hint}</small>` : ""}${body}</div>`;
+  $("#qm").scrollTop = 0;
+  let foot = "";
+  if (q.t === "ord") foot += `<button class="btn leaf" id="chk" disabled>Verificar</button>`;
+  if (R.mode !== "flash") foot += `<div class="pw"><button class="btn ghost" id="pH" ${R.pw.half && q.t === "mc" ? "" : "disabled"}>50:50 ×${R.pw.half}</button><button class="btn ghost" id="pS" ${R.pw.skip && R.i < R.qs.length - 1 ? "" : "disabled"}>Saltar ×${R.pw.skip}</button></div>`;
+  $("#qf").innerHTML = foot;
+  if (q.t === "ord") drawOrd();
+}
+
+function drawOrd() {
+  const q = R.q;
+  $(".slots").innerHTML = R.slots.map((i) => `<button class="chipn" data-s="${i}">${esc(q.items[i])}</button>`).join("");
+  $(".pool").innerHTML = R.pool.filter((i) => !R.slots.includes(i)).map((i) => `<button class="chipn" data-p="${i}">${esc(q.items[i])}</button>`).join("");
+  $("#chk").disabled = R.slots.length !== q.items.length;
+}
+
+function shakeEl(...els) {
+  els.forEach((e) => { if (!e) return; e.classList.add("shake"); setTimeout(() => e.classList.remove("shake"), 420); });
+}
+
+function resolve(ok) {
+  if (R.locked) return;
+  R.locked = true;
+  const q = R.q;
+  ST.mark(q, ok);
+  R.res[R.i] = ok;
+  if (ok) {
+    R.ok++; R.combo++; R.best = Math.max(R.best, R.combo);
+    const xp = 10 + Math.min(R.combo - 1, 5) * 2;
+    R.xp += xp;
+    R.coins += R.mode === "daily" ? 3 : 2;
+    SND.play("ok", R.combo);
+    if (R.combo >= 3) SND.play("combo");
+    const r = $(".qcard") && $(".qcard").getBoundingClientRect();
+    FX.float("+" + xp + " XP", window.innerWidth / 2, r ? Math.max(90, r.top + 30) : 160);
+    if (R.combo === 3 || R.combo === 5 || R.combo === 8) { FX.confetti(45, window.innerWidth / 2, 220); FX.vib(30); }
+  } else {
+    R.combo = 0;
+    R.wrong.push(q);
+    SND.play("no");
+    FX.vib(110);
+  }
+  updateCmb(); updateSeg();
+  if (R.mode === "flash") {
+    setTimeout(() => { if (R && !R.over) { R.i++; nextQ(); } }, ok ? 600 : 1100);
+    return;
+  }
+  const hot = ok && R.combo >= 3;
+  $("#qf").innerHTML = `<div class="sheet ${ok ? "" : "bad"}"><div class="mas sm">${MASCOT(ok ? "happy" : "sad", hot ? "fire" : "")}</div><div class="txt"><h3>${ok ? (hot ? HOT[R.combo % HOT.length] : PRAISE[Math.floor(Math.random() * PRAISE.length)]) : "Quase!"}</h3>${ok ? "" : `<p>${esc(answerText(q))}</p>`}<p>${esc(q.why)}</p></div><button class="btn" id="nx">${R.i >= R.qs.length - 1 ? "Ver resultado" : "Continuar"}</button></div>`;
+  const nx = $("#nx");
+  if (nx) nx.focus({ preventScroll: true });
+}
+
+function pickOpt(b) {
+  const q = R.q;
+  let ok, right;
+  if (q.t === "mc") { ok = R.opts[+b.dataset.v] === q.o[0]; right = R.opts.indexOf(q.o[0]); }
+  else { ok = (b.dataset.v === "1") === q.a; right = q.a ? 1 : 0; }
+  $$(".opt").forEach((o) => { o.disabled = true; if (+o.dataset.v === right) o.classList.add("ok"); else if (o !== b) o.classList.add("off"); });
+  b.classList.remove("off");
+  if (!ok) b.classList.add("no");
+  resolve(ok);
+}
+
+function onPlay(e) {
+  const b = e.target.closest("button");
+  if (!b || !R || R.over) return;
+  SND.unlock();
+  if (b.id === "qx") {
+    if (b.classList.contains("arm")) { R.over = true; clearInterval(R.timer); clearTimeout(R.armT); renderHome(); show("home"); return; }
+    b.classList.add("arm"); b.textContent = "Sair?";
+    clearTimeout(R.armT);
+    R.armT = setTimeout(() => { b.classList.remove("arm"); b.textContent = "✕"; }, 2500);
+    return;
+  }
+  if (b.id === "nx") { SND.play("tap"); R.i++; nextQ(); return; }
+  if (b.id === "pH" && !b.disabled && !R.locked) {
+    R.pw.half--;
+    const q = R.q, wrong = R.opts.map((o, i) => i).filter((i) => R.opts[i] !== q.o[0]);
+    shuf(wrong).slice(0, 2).forEach((i) => $(`.opt[data-v="${i}"]`).classList.add("off"));
+    b.disabled = true; b.textContent = "50:50 ×0";
+    SND.play("flip");
+    return;
+  }
+  if (b.id === "pS" && !b.disabled && !R.locked) {
+    R.pw.skip--;
+    const q = R.qs.splice(R.i, 1)[0];
+    R.qs.push(q);
+    SND.play("flip");
+    nextQ();
+    return;
+  }
+  if (R.locked) return;
+  if (b.classList.contains("opt")) return pickOpt(b);
+  if (b.id === "chk") {
+    const ok = R.slots.every((v, k) => v === k), sl = $(".slots");
+    sl.style.borderColor = ok ? "var(--leaf)" : "var(--berry)";
+    if (!ok) shakeEl(sl);
+    $$(".chipn").forEach((c) => (c.disabled = true));
+    return resolve(ok);
+  }
+  if (b.dataset.p !== undefined) { R.slots.push(+b.dataset.p); SND.play("tap"); drawOrd(); return; }
+  if (b.dataset.s !== undefined) { R.slots.splice(R.slots.indexOf(+b.dataset.s), 1); SND.play("tap"); drawOrd(); return; }
+  if (b.dataset.l !== undefined) {
+    if (b.classList.contains("done")) return;
+    $$(".pbtn[data-l]").forEach((x) => x.classList.remove("sel"));
+    b.classList.add("sel");
+    R.sel = +b.dataset.l;
+    SND.play("tap");
+    return;
+  }
+  if (b.dataset.r !== undefined) {
+    if (R.sel < 0) { shakeEl(b); return; }
+    const q = R.q, ri = +b.dataset.r, lb = $(`.pbtn[data-l="${R.sel}"]`);
+    if (q.pairs[R.sel][1] === q.pairs[ri][1]) {
+      lb.classList.remove("sel"); lb.classList.add("done"); b.classList.add("done");
+      R.matched++; R.sel = -1;
+      SND.play("pair");
+      if (R.matched === q.pairs.length) resolve(R.mist <= 1);
+    } else {
+      R.mist++;
+      lb.classList.remove("sel"); R.sel = -1;
+      shakeEl(lb, b);
+      SND.play("no");
+      FX.vib(60);
+    }
+  }
+}
+function bindPlay() { $("#play").addEventListener("click", onPlay); }
+
+/* Fim de ronda: estrelas, recompensas, subida de nível */
+function finish() {
+  if (!R || R.over) return;
+  R.over = true;
+  clearInterval(R.timer);
+  clearTimeout(R.armT);
+  const { mode, w } = R, ok = R.ok, total = R.qs.length, flash = mode === "flash";
+  let stars, earn = 0;
+  if (mode === "world") {
+    stars = ok >= 7 ? 3 : ok >= 5 ? 2 : ok >= 3 ? 1 : 0;
+    if (stars === 3) earn++;
+    ST.s.stars[w] = Math.max(ST.s.stars[w] || 0, stars);
+  } else if (mode === "daily") {
+    stars = ok >= 9 ? 3 : ok >= 7 ? 2 : ok >= 5 ? 1 : 0;
+    ST.s.daily = ST.today();
+    if (stars >= 1) earn++;
+  } else {
+    stars = ok >= 12 ? 3 : ok >= 8 ? 2 : ok >= 4 ? 1 : 0;
+    if (ok >= 8) earn++;
+  }
+  const record = flash && ST.s.best > 0 && ok > ST.s.best;
+  if (flash && ok > ST.s.best) ST.s.best = ok;
+  const perfect = !flash && ok === total;
+  const xp = R.xp + stars * 10 + (perfect ? 25 : 0);
+  const day = ST.touch(), lv = ST.addXp(xp), lvUp = lv.to - lv.from;
+  earn += lvUp;
+  ST.s.packs += earn;
+  ST.s.coins += R.coins + day;
+  ST.save();
+
+  const rows = [
+    [flash ? "Respostas certas" : "Certas", flash ? ok : `${ok} de ${total}`],
+    ["Melhor sequência", R.best],
+    ["Experiência", "+" + xp + " XP"],
+    ["Moedas", "+" + R.coins],
+  ];
+  if (perfect) rows.push(["Ronda perfeita", "+25 XP"]);
+  if (day) rows.push(["Bónus de dias seguidos", "+" + day + " moedas"]);
+  if (earn) rows.push(["Pacote de cromos", "+" + earn]);
+  const title = flash ? (record ? "Novo recorde!" : "Tempo esgotado!") : stars === 3 ? "Missão perfeita!" : stars === 2 ? "Muito bem!" : stars === 1 ? "Boa tentativa!" : "Vamos tentar outra vez!";
+  const wrong = R.wrong.slice(0, 8);
+  $("#result").innerHTML = `<div class="res">
+    <div class="mas big">${MASCOT(stars ? "happy" : "sad", perfect ? "fire" : "")}</div>
+    <h1 class="rt">${title}</h1>
+    <div class="stars bigs" aria-label="${stars} de 3 estrelas">${[0, 1, 2].map((i) => ICON.star(i < stars, i < stars ? `class="pop" style="animation-delay:${0.3 + i * 0.45}s"` : "")).join("")}</div>
+    <div class="card stats">${rows.map((r) => `<div class="srow"><span>${r[0]}</span><b>${r[1]}</b></div>`).join("")}</div>
+    ${wrong.length ? `<div class="card pad"><h3>Para rever</h3><ul class="rev">${wrong.map((q) => `<li>${esc(q.q)}<br><b>${esc(answerText(q))}</b></li>`).join("")}</ul></div>` : ""}
+    ${ST.s.packs > 0 ? `<button class="btn sun big" id="rPack">Abrir pacote de cromos</button>` : ""}
+    <div class="duo">${mode === "daily" ? "" : `<button class="btn leaf" id="rAgain">Mais uma!</button>`}<button class="btn ghost" id="rHome" ${mode === "daily" ? 'style="grid-column:1/-1"' : ""}>Continuar</button></div>
+  </div>`;
+  R.next = { mode, w };
+  show("result");
+  for (let i = 0; i < stars; i++) setTimeout(() => SND.play("star", i), 450 + i * 450);
+  if (!stars) setTimeout(() => SND.play("end"), 300);
+  if (stars === 3 || perfect || record) setTimeout(() => { FX.confetti(120); FX.vib([50, 30, 50]); }, 1400);
+  if (lvUp > 0) {
+    const L = lv.to;
+    setTimeout(() => ovPush((box) => {
+      SND.play("level");
+      FX.confetti(140);
+      FX.vib([80, 40, 80, 40, 120]);
+      box.innerHTML = `<div class="mas big">${MASCOT("happy", "fire")}</div><h2>Nível ${L}!</h2><p>Agora és ${LEVELS[Math.min(L - 1, LEVELS.length - 1)]}.</p><div class="dup">🎁 +${lvUp} pacote${lvUp > 1 ? "s" : ""} de cromos</div><button class="btn sun" id="ovok">Fantástico!</button>`;
+      $("#ovok").onclick = () => { SND.play("tap"); ovNext(); };
+    }), 2000);
+  }
+}
+
+function bindResult() {
+  $("#result").addEventListener("click", (e) => {
+    const b = e.target.closest("button");
+    if (!b) return;
+    SND.unlock();
+    SND.play("tap");
+    if (b.id === "rHome") { renderHome(); show("home"); }
+    else if (b.id === "rAgain") startRound(R.next.mode, R.next.w);
+    else if (b.id === "rPack") openPack();
+  });
+}
+
+/* arranque */
+(function init() {
+  SND.set(ST.s.sfx, ST.s.music);
+  bindHome(); bindAlbum(); bindPlay(); bindResult();
+  renderHome();
+  show("home");
+  if (!ST.s.name) ovPush(namePrompt);
+  const first = () => { SND.unlock(); window.removeEventListener("pointerdown", first); };
+  window.addEventListener("pointerdown", first);
+})();
+
+/* instalação como app: guarda o jogo para funcionar sem internet */
+if ("serviceWorker" in navigator && /^https?:$/.test(location.protocol)) { window.addEventListener("load", () => navigator.serviceWorker.register("sw.js").catch(() => {})); }
+</script>
+</body>
+</html>

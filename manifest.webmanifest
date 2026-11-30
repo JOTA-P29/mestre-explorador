@@ -1,0 +1,17 @@
+{
+  "name": "Mestre Explorador",
+  "short_name": "Explorador",
+  "description": "Jogo de Estudo do Meio para treinar o teste do 4.º ano.",
+  "lang": "pt-PT",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#BFE6FF",
+  "theme_color": "#7B5CFA",
+  "icons": [
+    { "src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}
